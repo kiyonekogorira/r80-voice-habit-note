@@ -7,7 +7,7 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
-import type { AppSettings } from '../types';
+import type { AppSettings, TextScale } from '../types';
 import { HoverTooltip } from './HoverTooltip';
 import { PWAInstallButton } from './PWAInstallButton';
 
@@ -32,12 +32,22 @@ export function SettingsModal({
 }: SettingsModalProps) {
   if (!isOpen) return null;
 
-  const toggleLargeText = () => {
-    const next = !settings.largeText;
-    onUpdateSettings({ ...settings, largeText: next });
-    onShowToast(
-      next ? '画面の文字を大きくしました' : '文字の大きさを標準に戻しました',
-    );
+  const currentTextScale: TextScale =
+    settings.textScale ?? (settings.largeText ? 'large' : 'normal');
+
+  const changeTextScale = (next: TextScale) => {
+    onUpdateSettings({
+      ...settings,
+      textScale: next,
+      largeText: next !== 'normal',
+    });
+    const label =
+      next === 'normal'
+        ? '文字サイズを標準（100%）にしました'
+        : next === 'large'
+          ? '文字サイズを大（118%）にしました'
+          : '文字サイズを特大（132%）にしました';
+    onShowToast(label);
   };
 
   const toggleSimpleMode = () => {
@@ -116,39 +126,53 @@ export function SettingsModal({
             </button>
           </HoverTooltip>
 
-          {/* Large Text Toggle */}
-          <section className="p-3.5 rounded-xl bg-[#FFFFFF] border border-[#DFDAD2] space-y-2">
+          {/* Text Scale Selector (Normal / Large / Extra Large) */}
+          <section className="p-3.5 rounded-xl bg-[#FFFFFF] border border-[#DFDAD2] space-y-2.5">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 min-w-0">
                 <Type className="w-4 h-4 text-[#3D5A58] shrink-0" />
                 <span className="text-sm font-semibold text-[#2C2A29]">
-                  文字を大きくする
+                  文字の大きさ
                 </span>
               </div>
-              <HoverTooltip
-                content={
-                  settings.largeText
-                    ? 'クリックすると標準の文字サイズへ戻します'
-                    : 'クリックするとアプリ全体の文字を約1.2倍に拡大します'
-                }
-              >
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={settings.largeText}
-                  aria-label="文字を大きくする"
-                  onClick={toggleLargeText}
-                  className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${
-                    settings.largeText ? 'bg-[#3D5A58]' : 'bg-[#DFDAD2]'
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
-                      settings.largeText ? 'translate-x-6' : 'translate-x-1'
-                    }`}
-                  />
-                </button>
-              </HoverTooltip>
+              <span className="font-mono-num text-xs text-[#6B6560] shrink-0">
+                {currentTextScale === 'normal'
+                  ? '100%'
+                  : currentTextScale === 'large'
+                    ? '118%'
+                    : '132%'}
+              </span>
+            </div>
+            <div
+              className="grid grid-cols-3 gap-1.5"
+              role="group"
+              aria-label="文字の大きさ"
+            >
+              {(
+                [
+                  { key: 'normal', label: '標準', tip: '標準サイズ（100%）で表示します' },
+                  { key: 'large', label: '大', tip: '少し大きめ（118%）で表示します' },
+                  { key: 'xlarge', label: '特大', tip: 'とても大きく（132%）で表示します' },
+                ] as const
+              ).map((opt) => {
+                const active = currentTextScale === opt.key;
+                return (
+                  <HoverTooltip key={opt.key} content={opt.tip} className="flex min-w-0">
+                    <button
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => changeTextScale(opt.key)}
+                      className={`w-full min-h-[38px] text-xs font-semibold rounded-xl border transition-colors ${
+                        active
+                          ? 'bg-[#3D5A58] text-white border-[#3D5A58]'
+                          : 'bg-[#FAF8F5] text-[#2C2A29] border-[#DFDAD2] hover:bg-[#E3ECEB]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  </HoverTooltip>
+                );
+              })}
             </div>
             <p className="text-xs text-[#6B6560] leading-relaxed">
               画面全体の文字やボタンを大きく読みやすくします。ご家族みんなで使いたいときにもおすすめです。

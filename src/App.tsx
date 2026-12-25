@@ -188,7 +188,9 @@ export default function App() {
 
   useEffect(() => {
     saveStoredSettings(settings);
-    document.documentElement.classList.toggle('r80-large-text', settings.largeText);
+    const scale = settings.textScale ?? (settings.largeText ? 'large' : 'normal');
+    document.documentElement.classList.toggle('r80-large-text', scale === 'large');
+    document.documentElement.classList.toggle('r80-xlarge-text', scale === 'xlarge');
     if (!settings.aiDecisionEnabled) {
       setDesktopTab('recent');
       setIsMobileDecisionOpen(false);
@@ -197,7 +199,7 @@ export default function App() {
 
   useEffect(() => {
     return () => {
-      document.documentElement.classList.remove('r80-large-text');
+      document.documentElement.classList.remove('r80-large-text', 'r80-xlarge-text');
     };
   }, []);
 

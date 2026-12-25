@@ -28,6 +28,10 @@
   html.r80-large-text {
     font-size: 118%;
   }
+
+  html.r80-xlarge-text {
+    font-size: 132%;
+  }
 }
 
 .font-mono-num {

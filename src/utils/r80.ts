@@ -25,6 +25,7 @@ const STORAGE_KEYS = {
 export const DEFAULT_SETTINGS: AppSettings = {
   aiDecisionEnabled: true,
   largeText: false,
+  textScale: 'normal',
   simpleMode: false,
 };
 
@@ -556,15 +557,25 @@ export function loadStoredSettings(): AppSettings {
     const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
     if (!raw) return { ...DEFAULT_SETTINGS };
     const parsed = JSON.parse(raw) as Partial<AppSettings>;
+    const largeText =
+      typeof parsed.largeText === 'boolean'
+        ? parsed.largeText
+        : DEFAULT_SETTINGS.largeText;
+    const textScale =
+      parsed.textScale === 'normal' ||
+      parsed.textScale === 'large' ||
+      parsed.textScale === 'xlarge'
+        ? parsed.textScale
+        : largeText
+          ? 'large'
+          : 'normal';
     return {
       aiDecisionEnabled:
         typeof parsed.aiDecisionEnabled === 'boolean'
           ? parsed.aiDecisionEnabled
           : DEFAULT_SETTINGS.aiDecisionEnabled,
-      largeText:
-        typeof parsed.largeText === 'boolean'
-          ? parsed.largeText
-          : DEFAULT_SETTINGS.largeText,
+      largeText: textScale !== 'normal',
+      textScale,
       simpleMode:
         typeof parsed.simpleMode === 'boolean'
           ? parsed.simpleMode
