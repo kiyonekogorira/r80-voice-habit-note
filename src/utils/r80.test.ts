@@ -8,6 +8,7 @@ import {
   countR80Chars,
   formatDateKey,
   getCharCountEvaluation,
+  isPreviewLog,
   mergeBackupData,
   parseAiImportJson,
   parsePreviewCardImportJson,
@@ -202,5 +203,23 @@ describe('mergeBackupData', () => {
     assert.equal(merged.addedLogsCount, 1);
     assert.equal(merged.addedPatternsCount, 1);
     assert.deepEqual(merged.favorites.sort((a, b) => a - b), [1, 3, 5]);
+  });
+});
+
+describe('isPreviewLog', () => {
+  it('明示的な isPreview フラグを最優先する（昇格後の誤判定防止）', () => {
+    const promoted = makeLog({
+      isPreview: false,
+      category: '予習・カスタム',
+      tags: ['#予習'],
+    });
+    assert.equal(isPreviewLog(promoted), false);
+
+    const legacyPreview = makeLog({
+      isPreview: undefined,
+      category: '基本',
+      tags: ['#予習'],
+    });
+    assert.equal(isPreviewLog(legacyPreview), true);
   });
 });

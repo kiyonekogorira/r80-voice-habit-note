@@ -209,7 +209,13 @@ export function EditLogModal({
       new Set(
         [...tags, ...(pendingTag ? [pendingTag] : [])]
           .map(normalizeTag)
-          .filter(Boolean),
+          .filter(Boolean)
+          // 60の型やフリーへ変更した際は矛盾する自動タグ（#予習 / #未整理）を除去
+          .filter((tag) => {
+            if (!isPreviewSelected && tag === '#予習') return false;
+            if (isOrganizedMode && !isPreviewSelected && tag === '#未整理') return false;
+            return true;
+          }),
       ),
     );
 

@@ -44,10 +44,11 @@ export function stripPreviewConnectors(text: string): string {
 }
 
 export function isPreviewLog(log: R80Log): boolean {
+  if (typeof log.isPreview === 'boolean') {
+    return log.isPreview;
+  }
   return Boolean(
-    log.isPreview ||
-      log.category.startsWith('予習') ||
-      log.tags.includes('#予習'),
+    log.category.startsWith('予習') || log.tags.includes('#予習'),
   );
 }
 
@@ -755,9 +756,10 @@ export function validateBackupPayload(data: unknown): {
         : isOrganized
           ? [`#${category}`, `#${title}`]
           : ['#未整理'];
-      const isPreview = Boolean(
-        item.isPreview || category.startsWith('予習') || tags.includes('#予習'),
-      );
+      const isPreview =
+        typeof item.isPreview === 'boolean'
+          ? item.isPreview
+          : Boolean(category.startsWith('予習') || tags.includes('#予習'));
 
       return {
         id:
@@ -770,7 +772,13 @@ export function validateBackupPayload(data: unknown): {
             : formatDateKey(new Date()),
         time: typeof item.time === 'string' && item.time ? item.time : '00:00',
         isOrganized,
-        ...(isPreview ? { isPreview: true } : {}),
+        isPreview,
+        ...(typeof item.previewCardKey === 'string' && item.previewCardKey
+          ? { previewCardKey: item.previewCardKey }
+          : {}),
+        ...(typeof item.editedAt === 'string' && item.editedAt
+          ? { editedAt: item.editedAt }
+          : {}),
         patternId: typeof item.patternId === 'number' ? item.patternId : null,
         category,
         title,
