@@ -173,6 +173,11 @@ export function HistoryModal({
     });
   }, [logs, activeFilter, query]);
 
+  const savedInFilteredCount = useMemo(
+    () => filteredLogs.filter((log) => Boolean(log.editedAt)).length,
+    [filteredLogs],
+  );
+
   const groupedLogs = useMemo(() => {
     const map = new Map<string, R80Log[]>();
     for (const log of filteredLogs) {
@@ -203,7 +208,7 @@ export function HistoryModal({
       >
         {/* Header */}
         <div className="shrink-0 flex items-center justify-between gap-3 px-4 py-3 border-b border-[#DFDAD2]">
-          <div className="flex items-baseline gap-2.5 min-w-0">
+          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 min-w-0">
             <h2
               id="history-modal-title"
               className="text-base font-bold text-[#2C2A29] whitespace-nowrap"
@@ -213,6 +218,16 @@ export function HistoryModal({
             <span className="font-mono-num text-xs text-[#6B6560] whitespace-nowrap">
               {filteredLogs.length} / {logs.length}件
             </span>
+            {logs.length > 0 && (
+              <HoverTooltip
+                placement="bottom"
+                content="表示中の記録のうち、編集から変更を保存済みの件数です"
+              >
+                <span className="font-mono-num text-xs text-[#3D5A58] whitespace-nowrap">
+                  保存済み {savedInFilteredCount} / {filteredLogs.length}件
+                </span>
+              </HoverTooltip>
+            )}
           </div>
           <button
             type="button"
