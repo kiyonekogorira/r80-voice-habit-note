@@ -130,6 +130,19 @@ function renderWithHighlightedConnectors(text: string) {
   });
 }
 
+function renderPlainWithConnectorBreaks(text: string) {
+  const segments = text
+    .split(/（[^）]+）/g)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+  return segments.map((segment, idx) => (
+    <span key={idx}>
+      {idx > 0 && <br />}
+      {segment}
+    </span>
+  ));
+}
+
 export function PreviewModal({
   isOpen,
   onClose,
@@ -593,7 +606,7 @@ export function PreviewModal({
           </span>
         </div>
         <p className="text-xs sm:text-sm text-[#2C2A29] leading-relaxed">
-          {plainText}
+          {renderPlainWithConnectorBreaks(currentCard.r80WithConnectors)}
         </p>
       </div>
 
