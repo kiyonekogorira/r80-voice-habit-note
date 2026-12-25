@@ -1874,6 +1874,11 @@ export default function App() {
         onAddCustomCard={handleAddCustomPreviewCard}
         onDeleteCustomCard={handleDeleteCustomPreviewCard}
         onSavePreviewLog={handleSavePreviewLog}
+        onOpenPreviewHistory={() => {
+          setIsPreviewOpen(false);
+          setHistoryInitialFilter('予習');
+          setIsHistoryOpen(true);
+        }}
         onShowToast={showToast}
       />
 

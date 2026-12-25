@@ -46,6 +46,7 @@ interface PreviewModalProps {
   onAddCustomCard: (card: PreviewCard) => void;
   onDeleteCustomCard: (cardKey: string) => void;
   onSavePreviewLog: (card: PreviewCard, text: string) => void;
+  onOpenPreviewHistory?: () => void;
   onShowToast: (message: string) => void;
 }
 
@@ -152,6 +153,7 @@ export function PreviewModal({
   onAddCustomCard,
   onDeleteCustomCard,
   onSavePreviewLog,
+  onOpenPreviewHistory,
   onShowToast,
 }: PreviewModalProps) {
   const [currentCardKey, setCurrentCardKey] = useState<string | null>(null);
@@ -175,6 +177,10 @@ export function PreviewModal({
   const [pendingImport, setPendingImport] = useState<PreviewCardImportResult | null>(null);
   const [confirmDeleteKey, setConfirmDeleteKey] = useState<string | null>(null);
   const [localStatus, setLocalStatus] = useState('');
+  const [lastSavedNotice, setLastSavedNotice] = useState<{
+    title: string;
+    length: number;
+  } | null>(null);
 
   const statusTimerRef = useRef<number | null>(null);
   const practiceTextareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -547,8 +553,10 @@ export function PreviewModal({
       stopRecording();
     }
     onSavePreviewLog(currentCard, mergedText);
+    const savedLen = countR80Chars(mergedText);
     setPracticeText('');
-    showLocalStatus(`予習「${currentCard.title}」を保存しました（${countR80Chars(mergedText)}字）`);
+    setLastSavedNotice({ title: currentCard.title, length: savedLen });
+    showLocalStatus(`履歴の「予習」タブに保存しました（${savedLen}字）`);
   };
 
   const handleClearPractice = () => {
@@ -1418,7 +1426,18 @@ export function PreviewModal({
               <textarea
                 ref={practiceTextareaRef}
                 value={practiceText}
-                onChange={(e) => setPracticeText(e.target.value)}
+                onChange={(e) => {
+                  setPracticeText(e.target.value);
+                  if (lastSavedNotice && e.target.value.length > 0) {
+                    setLastSavedNotice(null);
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    e.preventDefault();
+                    handleSavePractice();
+                  }
+                }}
                 placeholder="上の例文やつなぎ言葉メモを見ながら、自分の出来事を80字前後で話してみましょう..."
                 aria-label="予習メモ入力欄"
                 className="flex-1 min-h-0 w-full p-3.5 text-base sm:text-base leading-relaxed text-[#2C2A29] placeholder:text-[#6B6560]/65 bg-transparent resize-none focus:outline-none overflow-y-auto"
@@ -1470,7 +1489,45 @@ export function PreviewModal({
             </div>
 
             {/* Practice Footer */}
-            <div className="shrink-0 px-3.5 py-2.5 border-t border-[#DFDAD2] bg-[#FAF8F5] space-y-1.5">
+            <div className="shrink-0 px-3.5 py-2.5 border-t border-[#DFDAD2] bg-[#FAF8F5] space-y-2">
+              {lastSavedNotice && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="p-2.5 rounded-xl bg-[#E3ECEB] border border-[#3D5A58]/25 flex flex-wrap items-center justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-[#2E7D5B]">
+                      ✓ 履歴の「予習」タブに保存しました（{lastSavedNotice.length}字）
+                    </p>
+                    <p className="text-xs text-[#6B6560] mt-0.5 leading-snug">
+                      連続日数に反映済みです。あとから「編集」で60の型へ移すこともできます。
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {onOpenPreviewHistory && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLastSavedNotice(null);
+                          onOpenPreviewHistory();
+                        }}
+                        className="px-2.5 py-1.5 text-xs font-semibold text-white bg-[#3D5A58] hover:bg-[#314a48] rounded-lg transition-colors whitespace-nowrap"
+                      >
+                        予習履歴を見る
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setLastSavedNotice(null)}
+                      className="px-2 py-1.5 text-xs font-medium text-[#6B6560] hover:text-[#2C2A29] rounded-lg whitespace-nowrap"
+                    >
+                      閉じる
+                    </button>
+                  </div>
+                </div>
+              )}
+
               <div className="grid grid-cols-2 gap-2">
                 <HoverTooltip
                   className="flex min-w-0"
@@ -1522,9 +1579,9 @@ export function PreviewModal({
                 <p
                   role="status"
                   aria-live="polite"
-                  className="text-xs text-[#3D5A58] truncate min-w-0 flex-1"
+                  className="text-xs text-[#6B6560] truncate min-w-0 flex-1"
                 >
-                  {localStatus}
+                  {localStatus || '保存先：履歴の「予習」タブ（連続日数に反映）'}
                 </p>
                 <div className="flex items-center gap-2.5 shrink-0">
                   <HoverTooltip content="入力画面のままカード一覧から別のカードを直接選びます">
