@@ -115,15 +115,19 @@ const AUDIENCE_BUTTONS: Array<{
 
 function renderWithHighlightedConnectors(text: string) {
   const parts = text.split(/(（[^）]+）)/g);
-  return parts.map((part, idx) =>
-    /^（[^）]+）$/.test(part) ? (
-      <span key={idx} className="font-bold text-[#3D5A58]">
-        {part}
-      </span>
-    ) : (
-      <span key={idx}>{part}</span>
-    ),
-  );
+  return parts.map((part, idx) => {
+    if (!part) return null;
+    if (/^（[^）]+）$/.test(part)) {
+      const hasPrevText = parts.slice(0, idx).some((p) => p.length > 0);
+      return (
+        <span key={idx}>
+          {hasPrevText && <br />}
+          <span className="font-bold text-[#3D5A58]">{part}</span>
+        </span>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
 }
 
 export function PreviewModal({
