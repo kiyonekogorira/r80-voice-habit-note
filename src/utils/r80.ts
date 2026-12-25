@@ -564,7 +564,8 @@ export function loadStoredSettings(): AppSettings {
     const textScale =
       parsed.textScale === 'normal' ||
       parsed.textScale === 'large' ||
-      parsed.textScale === 'xlarge'
+      parsed.textScale === 'xlarge' ||
+      parsed.textScale === 'xxlarge'
         ? parsed.textScale
         : largeText
           ? 'large'

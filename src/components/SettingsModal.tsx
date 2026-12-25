@@ -46,7 +46,9 @@ export function SettingsModal({
         ? '文字サイズを標準（100%）にしました'
         : next === 'large'
           ? '文字サイズを大（118%）にしました'
-          : '文字サイズを特大（132%）にしました';
+          : next === 'xlarge'
+            ? '文字サイズを特大（132%）にしました'
+            : '文字サイズを最大（145%）にしました';
     onShowToast(label);
   };
 
@@ -140,11 +142,13 @@ export function SettingsModal({
                   ? '100%'
                   : currentTextScale === 'large'
                     ? '118%'
-                    : '132%'}
+                    : currentTextScale === 'xlarge'
+                      ? '132%'
+                      : '145%'}
               </span>
             </div>
             <div
-              className="grid grid-cols-3 gap-1.5"
+              className="grid grid-cols-4 gap-1.5"
               role="group"
               aria-label="文字の大きさ"
             >
@@ -153,6 +157,7 @@ export function SettingsModal({
                   { key: 'normal', label: '標準', tip: '標準サイズ（100%）で表示します' },
                   { key: 'large', label: '大', tip: '少し大きめ（118%）で表示します' },
                   { key: 'xlarge', label: '特大', tip: 'とても大きく（132%）で表示します' },
+                  { key: 'xxlarge', label: '最大', tip: '最大サイズ（145%）で表示します' },
                 ] as const
               ).map((opt) => {
                 const active = currentTextScale === opt.key;

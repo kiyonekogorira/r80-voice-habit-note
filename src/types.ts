@@ -106,7 +106,7 @@ export interface AiImportResult {
   r80: string;
 }
 
-export type TextScale = 'normal' | 'large' | 'xlarge';
+export type TextScale = 'normal' | 'large' | 'xlarge' | 'xxlarge';
 
 export interface AppSettings {
   aiDecisionEnabled: boolean;
