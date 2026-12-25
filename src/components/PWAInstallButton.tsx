@@ -61,7 +61,7 @@ export function PWAInstallButton({
           <button
             type="button"
             onClick={handleInstallClick}
-            className="inline-flex items-center gap-1 px-2.5 min-h-[34px] text-[11px] font-medium text-[#3D5A58] bg-[#E3ECEB] hover:bg-[#3D5A58] hover:text-white rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1 px-2.5 min-h-[34px] text-xs font-medium text-[#3D5A58] bg-[#E3ECEB] hover:bg-[#3D5A58] hover:text-white rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
             <Download className="w-3.5 h-3.5 shrink-0" />
             ホームに追加

@@ -117,12 +117,12 @@ export function DecisionPanel({
                     {item.passed ? (
                       <Check className="w-3 h-3" />
                     ) : (
-                      <span className="text-[10px] font-bold">!</span>
+                      <span className="text-xs font-bold">!</span>
                     )}
                   </span>
                   <div className="min-w-0">
                     <p className="text-xs font-medium text-[#2C2A29]">{item.label}</p>
-                    <p className="text-[11px] text-[#6B6560] leading-snug mt-0.5">
+                    <p className="text-xs text-[#6B6560] leading-snug mt-0.5">
                       {item.detail}
                     </p>
                   </div>
@@ -219,7 +219,7 @@ export function DecisionPanel({
                 }}
               />
             </div>
-            <p className="text-[11px] text-[#6B6560] mt-2 leading-snug">
+            <p className="text-xs text-[#6B6560] mt-2 leading-snug">
               {rubric.r80Quality.topLevelLabel}
             </p>
           </div>
@@ -248,7 +248,7 @@ export function DecisionPanel({
                 }}
               />
             </div>
-            <p className="text-[11px] text-[#6B6560] mt-2 leading-snug">
+            <p className="text-xs text-[#6B6560] mt-2 leading-snug">
               {rubric.specificity.topLevelLabel}
             </p>
           </div>
@@ -315,7 +315,7 @@ export function DecisionPanel({
                       {candidate.title}
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#6B6560] mt-1 leading-relaxed">
+                  <p className="text-xs text-[#6B6560] mt-1 leading-relaxed">
                     {candidate.guide}
                   </p>
                 </div>
@@ -328,7 +328,7 @@ export function DecisionPanel({
                       <button
                         type="button"
                         onClick={() => onApplyPattern(candidate)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-medium bg-[#E3ECEB] text-[#3D5A58] hover:bg-[#3D5A58] hover:text-white rounded-lg transition-colors whitespace-nowrap"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium bg-[#E3ECEB] text-[#3D5A58] hover:bg-[#3D5A58] hover:text-white rounded-lg transition-colors whitespace-nowrap"
                       >
                         この型を適用
                         <ArrowRight className="w-3 h-3" />
@@ -340,7 +340,7 @@ export function DecisionPanel({
                         <button
                           type="button"
                           onClick={onCopyAiPrompt}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-medium bg-[#FAF8F5] text-[#2C2A29] border border-[#DFDAD2] hover:bg-[#E3ECEB] rounded-lg transition-colors whitespace-nowrap"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium bg-[#FAF8F5] text-[#2C2A29] border border-[#DFDAD2] hover:bg-[#E3ECEB] rounded-lg transition-colors whitespace-nowrap"
                         >
                           AI用コピーで新規作成
                         </button>
@@ -360,7 +360,7 @@ export function DecisionPanel({
         </div>
 
         {pattern.suggestNewPattern && onCopyAiPrompt && (
-          <div className="mt-2.5 px-3 py-2 rounded-lg bg-[#E3ECEB]/70 text-[11px] text-[#2C2A29] flex items-center justify-between gap-2">
+          <div className="mt-2.5 px-3 py-2 rounded-lg bg-[#E3ECEB]/70 text-xs text-[#2C2A29] flex items-center justify-between gap-2">
             <span>既存の型への一致度が低めです。AI用コピーから新しいカスタム型を作成できます。</span>
             <HoverTooltip content="外部AIに貼るプロンプトをコピーします">
               <button

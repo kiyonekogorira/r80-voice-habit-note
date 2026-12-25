@@ -165,7 +165,7 @@ export function PatternsModal({
               <button
                 type="button"
                 onClick={handlePickUntriedRandom}
-                className="inline-flex items-center gap-1 px-2.5 min-h-[34px] text-[11px] font-medium bg-[#E3ECEB] text-[#3D5A58] hover:bg-[#d3e2e0] rounded-xl transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1 px-2.5 min-h-[34px] text-xs font-medium bg-[#E3ECEB] text-[#3D5A58] hover:bg-[#d3e2e0] rounded-xl transition-colors whitespace-nowrap"
               >
                 <Shuffle className="w-3.5 h-3.5 shrink-0" />
                 未体験ランダム
@@ -337,7 +337,7 @@ export function PatternsModal({
                           {pattern.title}
                         </span>
                         {pattern.isCustom && (
-                          <span className="text-[11px] text-[#B86B27] font-medium shrink-0">
+                          <span className="text-xs text-[#B86B27] font-medium shrink-0">
                             · カスタム
                           </span>
                         )}
@@ -384,7 +384,7 @@ export function PatternsModal({
                         <button
                           type="button"
                           onClick={() => startEdit(pattern)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-[#2C2A29] bg-[#FFFFFF] border border-[#DFDAD2] hover:bg-[#E3ECEB] rounded-lg min-h-[30px]"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#2C2A29] bg-[#FFFFFF] border border-[#DFDAD2] hover:bg-[#E3ECEB] rounded-lg min-h-[30px]"
                         >
                           <Pencil className="w-3 h-3 text-[#3D5A58]" />
                           編集
@@ -399,14 +399,14 @@ export function PatternsModal({
                               onDeleteCustomPattern(pattern.id);
                               setConfirmDeleteId(null);
                             }}
-                            className="px-2.5 py-1 text-[11px] font-medium bg-[#B84A39] text-white rounded-lg min-h-[30px]"
+                            className="px-2.5 py-1 text-xs font-medium bg-[#B84A39] text-white rounded-lg min-h-[30px]"
                           >
                             削除確定
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(null)}
-                            className="px-2 py-1 text-[11px] text-[#6B6560] hover:text-[#2C2A29] min-h-[30px]"
+                            className="px-2 py-1 text-xs text-[#6B6560] hover:text-[#2C2A29] min-h-[30px]"
                           >
                             取消
                           </button>
@@ -416,7 +416,7 @@ export function PatternsModal({
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(pattern.id)}
-                            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] text-[#6B6560] hover:text-[#B84A39] rounded-lg min-h-[30px]"
+                            className="inline-flex items-center gap-1 px-2 py-1 text-xs text-[#6B6560] hover:text-[#B84A39] rounded-lg min-h-[30px]"
                           >
                             <Trash2 className="w-3 h-3" />
                             削除

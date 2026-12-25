@@ -553,7 +553,7 @@ export function PreviewModal({
           compact ? 'p-2.5' : 'p-3'
         } rounded-xl bg-[#E3ECEB]/80 border border-[#3D5A58]/25 space-y-1`}
       >
-        <div className="flex items-center justify-between gap-2 text-[11px]">
+        <div className="flex items-center justify-between gap-2 text-xs">
           <span className="font-semibold text-[#3D5A58]">
             つなぎ言葉付き（{currentCard.scene}）
           </span>
@@ -565,7 +565,7 @@ export function PreviewModal({
             {lenWith}字（70〜90字適正）
           </span>
         </div>
-        <p className="text-xs sm:text-[13px] text-[#2C2A29] leading-relaxed">
+        <p className="text-xs sm:text-sm text-[#2C2A29] leading-relaxed">
           {renderWithHighlightedConnectors(currentCard.r80WithConnectors)}
         </p>
       </div>
@@ -576,7 +576,7 @@ export function PreviewModal({
           compact ? 'p-2.5' : 'p-3'
         } rounded-xl bg-[#FFFFFF] border border-[#DFDAD2] space-y-1`}
       >
-        <div className="flex items-center justify-between gap-2 text-[11px]">
+        <div className="flex items-center justify-between gap-2 text-xs">
           <span className="font-semibold text-[#6B6560]">
             本文のみ（{currentCard.scene}）
           </span>
@@ -588,7 +588,7 @@ export function PreviewModal({
             {lenPlain}字（目安60〜85字）
           </span>
         </div>
-        <p className="text-xs sm:text-[13px] text-[#2C2A29] leading-relaxed">
+        <p className="text-xs sm:text-sm text-[#2C2A29] leading-relaxed">
           {plainText}
         </p>
       </div>
@@ -599,7 +599,7 @@ export function PreviewModal({
           compact ? 'p-2.5' : 'p-3'
         } rounded-xl bg-[#FAF8F5] border border-[#DFDAD2] space-y-1`}
       >
-        <p className="text-[11px] font-semibold text-[#3D5A58]">
+        <p className="text-xs font-semibold text-[#3D5A58]">
           つなぎ言葉の使い分けメモ
         </p>
         <ul className="list-disc pl-4 space-y-1 text-xs text-[#6B6560] leading-relaxed">
@@ -632,7 +632,7 @@ export function PreviewModal({
             >
               {simpleMode ? '話し方の練習カード' : '予習カード・リフレーミング支援'}
             </h2>
-            <p className="font-mono-num text-[11px] text-[#6B6560] mt-0.5 truncate">
+            <p className="font-mono-num text-xs text-[#6B6560] mt-0.5 truncate">
               {activeAudience !== 'all' && mode !== 'list' ? (
                 <>
                   {AUDIENCE_BUTTONS.find((b) => b.key === activeAudience)?.label}{' '}
@@ -852,7 +852,7 @@ export function PreviewModal({
                   <button
                     type="button"
                     onClick={() => setGroupByTheme((prev) => !prev)}
-                    className={`px-2.5 min-h-[30px] text-[11px] font-medium rounded-lg border transition-colors whitespace-nowrap ${
+                    className={`px-2.5 min-h-[30px] text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
                       groupByTheme
                         ? 'bg-[#E3ECEB] text-[#3D5A58] border-[#3D5A58]/40'
                         : 'bg-[#FFFFFF] text-[#6B6560] border-[#DFDAD2] hover:text-[#2C2A29]'
@@ -875,7 +875,7 @@ export function PreviewModal({
                         const picked = pool[Math.floor(Math.random() * pool.length)];
                         handleSelectCardFromList(picked);
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 min-h-[30px] text-[11px] font-medium bg-[#E3ECEB] text-[#3D5A58] hover:bg-[#d3e2e0] rounded-lg transition-colors whitespace-nowrap"
+                      className="inline-flex items-center gap-1 px-2.5 min-h-[30px] text-xs font-medium bg-[#E3ECEB] text-[#3D5A58] hover:bg-[#d3e2e0] rounded-lg transition-colors whitespace-nowrap"
                     >
                       <Shuffle className="w-3 h-3 shrink-0" />
                       未体験
@@ -890,7 +890,7 @@ export function PreviewModal({
                     )
                   }
                   aria-label="予習カードの並び替え"
-                  className="h-[30px] px-2 text-[11px] bg-[#FFFFFF] text-[#2C2A29] border border-[#DFDAD2] rounded-lg focus:outline-none focus:border-[#3D5A58]"
+                  className="h-[30px] px-2 text-xs bg-[#FFFFFF] text-[#2C2A29] border border-[#DFDAD2] rounded-lg focus:outline-none focus:border-[#3D5A58]"
                 >
                   <option value="default">標準順</option>
                   <option value="mostUsed">よく使う順</option>
@@ -913,7 +913,7 @@ export function PreviewModal({
                         <h3 className="text-xs font-bold text-[#3D5A58]">
                           {section.label}
                         </h3>
-                        <span className="font-mono-num text-[11px] text-[#6B6560]">
+                        <span className="font-mono-num text-xs text-[#6B6560]">
                           {section.cards.length}枚
                         </span>
                       </div>
@@ -932,12 +932,12 @@ export function PreviewModal({
                               }`}
                             >
                               <div className="flex items-start justify-between gap-2">
-                                <span className="text-xs sm:text-[13px] font-bold text-[#3D5A58] leading-snug">
+                                <span className="text-xs sm:text-sm font-bold text-[#3D5A58] leading-snug">
                                   {card.lens}
                                 </span>
                                 <div className="flex items-center gap-1.5 shrink-0">
                                   {isCurrent && (
-                                    <span className="text-[11px] font-semibold text-[#2E7D5B]">
+                                    <span className="text-xs font-semibold text-[#2E7D5B]">
                                       表示中
                                     </span>
                                   )}
@@ -947,14 +947,14 @@ export function PreviewModal({
                                   />
                                 </div>
                               </div>
-                              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#6B6560]">
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#6B6560]">
                                 <span className="font-medium text-[#2C2A29]">
                                   {card.category} / {card.title}
                                 </span>
                                 <span aria-hidden="true">·</span>
                                 <span>{card.scene}</span>
                               </div>
-                              <p className="text-[11px] text-[#6B6560] line-clamp-1 leading-relaxed">
+                              <p className="text-xs text-[#6B6560] line-clamp-1 leading-relaxed">
                                 {card.guide}
                               </p>
                             </button>
@@ -979,12 +979,12 @@ export function PreviewModal({
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <span className="text-xs sm:text-[13px] font-bold text-[#3D5A58] leading-snug">
+                        <span className="text-xs sm:text-sm font-bold text-[#3D5A58] leading-snug">
                           {card.lens}
                         </span>
                         <div className="flex items-center gap-1.5 shrink-0">
                           {isCurrent && (
-                            <span className="text-[11px] font-semibold text-[#2E7D5B]">
+                            <span className="text-xs font-semibold text-[#2E7D5B]">
                               表示中
                             </span>
                           )}
@@ -994,7 +994,7 @@ export function PreviewModal({
                           />
                         </div>
                       </div>
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#6B6560]">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#6B6560]">
                         <span className="font-medium text-[#2C2A29]">
                           {card.category} / {card.title}
                         </span>
@@ -1013,7 +1013,7 @@ export function PreviewModal({
                           </>
                         )}
                       </div>
-                      <p className="text-[11px] text-[#6B6560] line-clamp-1 leading-relaxed">
+                      <p className="text-xs text-[#6B6560] line-clamp-1 leading-relaxed">
                         {card.guide}
                       </p>
                     </button>
@@ -1075,14 +1075,14 @@ export function PreviewModal({
                             <button
                               type="button"
                               onClick={handleDeleteCurrentCustom}
-                              className="px-2 py-1 text-[11px] font-medium bg-[#B84A39] text-white rounded-lg"
+                              className="px-2 py-1 text-xs font-medium bg-[#B84A39] text-white rounded-lg"
                             >
                               削除確定
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteKey(null)}
-                              className="px-1.5 py-1 text-[11px] text-[#6B6560]"
+                              className="px-1.5 py-1 text-xs text-[#6B6560]"
                             >
                               取消
                             </button>
@@ -1093,7 +1093,7 @@ export function PreviewModal({
                               type="button"
                               onClick={() => setConfirmDeleteKey(currentCard.key)}
                               aria-label="追加した予習カードを削除"
-                              className="inline-flex items-center gap-1 px-2 py-1 text-[11px] text-[#6B6560] hover:text-[#B84A39] rounded-lg"
+                              className="inline-flex items-center gap-1 px-2 py-1 text-xs text-[#6B6560] hover:text-[#B84A39] rounded-lg"
                             >
                               <Trash2 className="w-3 h-3" />
                               削除
@@ -1106,7 +1106,7 @@ export function PreviewModal({
                   </div>
 
                   {/* Quiet metadata row */}
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#6B6560]">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#6B6560]">
                     <span className="font-semibold text-[#2C2A29]">
                       {currentCard.category} / {currentCard.title}
                     </span>
@@ -1166,7 +1166,7 @@ export function PreviewModal({
 
                 {isAddDrawerOpen && (
                   <div className="px-3.5 pb-3.5 pt-2 space-y-2.5 border-t border-[#DFDAD2]">
-                    <p className="text-[11px] text-[#6B6560] leading-relaxed">
+                    <p className="text-xs text-[#6B6560] leading-relaxed">
                       {simpleMode
                         ? 'AIに下の文章を貼って新しい練習カードを作ってもらい、返ってきた内容をそのまま貼り付けるとカード集に追加されます。'
                         : 'ご自身のGeminiへプロンプトを貼って新しい予習カードを作成し、返ってきたJSONをそのまま下に貼り付けるとカード集に追加されます。'}
@@ -1374,7 +1374,7 @@ export function PreviewModal({
           <div className="flex-1 min-h-0 flex flex-col bg-[#F4F1EA]/60">
             {/* Compact Guide Strip */}
             <div className="shrink-0 px-4 py-2 bg-[#E3ECEB] border-b border-[#DFDAD2]">
-              <div className="flex items-center justify-between gap-2 text-[11px]">
+              <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="font-semibold text-[#3D5A58] truncate">
                   {currentCard.lens}（{currentCard.category}）
                 </span>
@@ -1404,7 +1404,7 @@ export function PreviewModal({
                 onChange={(e) => setPracticeText(e.target.value)}
                 placeholder="上の例文やつなぎ言葉メモを見ながら、自分の出来事を80字前後で話してみましょう..."
                 aria-label="予習メモ入力欄"
-                className="flex-1 min-h-0 w-full p-3.5 text-[15px] sm:text-base leading-relaxed text-[#2C2A29] placeholder:text-[#6B6560]/65 bg-transparent resize-none focus:outline-none overflow-y-auto"
+                className="flex-1 min-h-0 w-full p-3.5 text-base sm:text-base leading-relaxed text-[#2C2A29] placeholder:text-[#6B6560]/65 bg-transparent resize-none focus:outline-none overflow-y-auto"
               />
 
               {isRecording && (
@@ -1412,7 +1412,7 @@ export function PreviewModal({
                   <span className="font-medium truncate">
                     {interimText ? `認識中：${interimText}` : '音声を聴き取っています...'}
                   </span>
-                  <span className="font-mono-num text-[11px] shrink-0">ja-JP</span>
+                  <span className="font-mono-num text-xs shrink-0">ja-JP</span>
                 </div>
               )}
 
@@ -1427,7 +1427,7 @@ export function PreviewModal({
                     <span className="text-xs font-normal text-[#6B6560]"> / 80字</span>
                   </span>
                   <span
-                    className="text-[11px] sm:text-xs truncate"
+                    className="text-xs sm:text-xs truncate"
                     style={{ color: counterColor }}
                   >
                     {practiceEval.message}

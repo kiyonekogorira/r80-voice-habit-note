@@ -1030,7 +1030,7 @@ export default function App() {
           {/* 1. Fixed Header Bar */}
           <header className="shrink-0 flex items-center justify-between gap-1.5 sm:gap-2">
             <div className="min-w-0">
-              <h1 className="text-[13px] sm:text-base font-bold tracking-tight text-[#2C2A29] truncate">
+              <h1 className="text-sm sm:text-base font-bold tracking-tight text-[#2C2A29] truncate">
                 R80 音声習慣化ノート
               </h1>
               <p className="font-mono-num text-[10.5px] sm:text-xs text-[#6B6560] leading-tight mt-0.5 whitespace-nowrap">
@@ -1053,7 +1053,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handlePickRandom}
-                  className={`inline-flex items-center gap-1 px-1.5 sm:px-2.5 min-h-[38px] sm:min-h-[40px] text-[11px] sm:text-xs font-medium border rounded-xl transition-colors whitespace-nowrap shrink-0 ${
+                  className={`inline-flex items-center gap-1 px-1.5 sm:px-2.5 min-h-[38px] sm:min-h-[40px] text-xs sm:text-xs font-medium border rounded-xl transition-colors whitespace-nowrap shrink-0 ${
                     isRouletteSpinning
                       ? 'bg-[#E3ECEB] text-[#3D5A58] border-[#3D5A58]/50'
                       : 'bg-[#FAF8F5] text-[#2C2A29] border-[#DFDAD2] hover:bg-[#E3ECEB] hover:border-[#3D5A58]/40'
@@ -1076,7 +1076,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => openPatternsModal('すべて')}
-                  className="inline-flex items-center gap-1 px-1.5 sm:px-2.5 min-h-[38px] sm:min-h-[40px] text-[11px] sm:text-xs font-medium bg-[#FAF8F5] text-[#2C2A29] border border-[#DFDAD2] hover:bg-[#E3ECEB] hover:border-[#3D5A58]/40 rounded-xl transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1 px-1.5 sm:px-2.5 min-h-[38px] sm:min-h-[40px] text-xs sm:text-xs font-medium bg-[#FAF8F5] text-[#2C2A29] border border-[#DFDAD2] hover:bg-[#E3ECEB] hover:border-[#3D5A58]/40 rounded-xl transition-colors whitespace-nowrap shrink-0"
                 >
                   <BookOpen className="hidden sm:block w-3.5 h-3.5 text-[#3D5A58] shrink-0" />
                   {isSimple ? 'お題一覧' : `全${allPatterns.length}型`}
@@ -1093,7 +1093,7 @@ export default function App() {
                     if (isRecording) stopRecording();
                     setIsPreviewOpen(true);
                   }}
-                  className="inline-flex items-center gap-1 px-1.5 sm:px-2.5 min-h-[38px] sm:min-h-[40px] text-[11px] sm:text-xs font-medium bg-[#FAF8F5] text-[#2C2A29] border border-[#DFDAD2] hover:bg-[#E3ECEB] hover:border-[#3D5A58]/40 rounded-xl transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1 px-1.5 sm:px-2.5 min-h-[38px] sm:min-h-[40px] text-xs sm:text-xs font-medium bg-[#FAF8F5] text-[#2C2A29] border border-[#DFDAD2] hover:bg-[#E3ECEB] hover:border-[#3D5A58]/40 rounded-xl transition-colors whitespace-nowrap shrink-0"
                 >
                   <Compass className="hidden sm:block w-3.5 h-3.5 text-[#3D5A58] shrink-0" />
                   予習
@@ -1110,7 +1110,7 @@ export default function App() {
                     setHistoryInitialFilter('すべて');
                     setIsHistoryOpen(true);
                   }}
-                  className="inline-flex items-center gap-1 px-1.5 sm:px-2.5 min-h-[38px] sm:min-h-[40px] text-[11px] sm:text-xs font-medium bg-[#FAF8F5] text-[#2C2A29] border border-[#DFDAD2] hover:bg-[#E3ECEB] hover:border-[#3D5A58]/40 rounded-xl transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1 px-1.5 sm:px-2.5 min-h-[38px] sm:min-h-[40px] text-xs sm:text-xs font-medium bg-[#FAF8F5] text-[#2C2A29] border border-[#DFDAD2] hover:bg-[#E3ECEB] hover:border-[#3D5A58]/40 rounded-xl transition-colors whitespace-nowrap shrink-0"
                 >
                   <History className="hidden sm:block w-3.5 h-3.5 text-[#3D5A58] shrink-0" />
                   履歴
@@ -1173,7 +1173,7 @@ export default function App() {
               >
                 <Star className="w-3.5 h-3.5 fill-[#B86B27] text-[#B86B27] shrink-0" />
                 <span>お気に入り</span>
-                <span className="font-mono-num text-[11px] text-[#6B6560]">
+                <span className="font-mono-num text-xs text-[#6B6560]">
                   {favoritePatterns.length}/{allPatterns.length}
                 </span>
               </button>
@@ -1242,7 +1242,7 @@ export default function App() {
               >
                 {selectedPattern ? (
                   <div>
-                    <div className="flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+                    <div className="flex items-center justify-between gap-2 text-xs sm:text-xs">
                       <div className="flex items-center gap-1.5 min-w-0 truncate">
                         <span className="font-semibold text-[#3D5A58]">
                           {selectedPattern.category}
@@ -1258,13 +1258,13 @@ export default function App() {
                           : `${selectedPattern.id} / ${allPatterns.length}`}
                       </span>
                     </div>
-                    <p className="text-xs sm:text-[13px] text-[#2C2A29] font-medium mt-1 leading-snug">
+                    <p className="text-xs sm:text-sm text-[#2C2A29] font-medium mt-1 leading-snug">
                       {selectedPattern.guide}
                     </p>
                   </div>
                 ) : (
                   <div>
-                    <div className="flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+                    <div className="flex items-center justify-between gap-2 text-xs sm:text-xs">
                       <span className="font-semibold text-[#3D5A58]">
                         {isSimple ? '自由に話すモード' : 'フリー入力モード'}
                       </span>
@@ -1272,7 +1272,7 @@ export default function App() {
                         {isSimple ? 'お題はあとから選べます' : '型はあとから分類できます'}
                       </span>
                     </div>
-                    <p className="text-xs sm:text-[13px] text-[#2C2A29] mt-0.5 leading-snug">
+                    <p className="text-xs sm:text-sm text-[#2C2A29] mt-0.5 leading-snug">
                       聴き終えた直後の気づきをそのまま声に出して残しましょう。
                     </p>
                   </div>
@@ -1298,7 +1298,7 @@ export default function App() {
                     : 'マイクボタンまたはキーボードの音声入力で、思いついたことを話してみましょう...'
                 }
                 aria-label="R80メモ入力欄"
-                className="flex-1 min-h-0 w-full p-3.5 text-[15px] sm:text-base leading-relaxed text-[#2C2A29] placeholder:text-[#6B6560]/65 bg-transparent resize-none focus:outline-none overflow-y-auto"
+                className="flex-1 min-h-0 w-full p-3.5 text-base sm:text-base leading-relaxed text-[#2C2A29] placeholder:text-[#6B6560]/65 bg-transparent resize-none focus:outline-none overflow-y-auto"
               />
 
               {isRecording && (
@@ -1306,7 +1306,7 @@ export default function App() {
                   <span className="font-medium truncate">
                     {interimText ? `認識中：${interimText}` : '音声を聴き取っています...'}
                   </span>
-                  <span className="font-mono-num text-[11px] shrink-0">ja-JP</span>
+                  <span className="font-mono-num text-xs shrink-0">ja-JP</span>
                 </div>
               )}
             </div>
@@ -1323,7 +1323,7 @@ export default function App() {
                     <span className="text-xs font-normal text-[#6B6560]"> / 80字</span>
                   </span>
                   <span
-                    className="text-[11px] sm:text-xs truncate"
+                    className="text-xs sm:text-xs truncate"
                     style={{ color: counterColor }}
                   >
                     {charEval.message}
@@ -1345,7 +1345,7 @@ export default function App() {
                       type="button"
                       disabled={!text.trim() || decisionState.isLoading || !isOnline}
                       onClick={handleEvaluateDraft}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] sm:text-xs font-medium text-[#3D5A58] bg-[#E3ECEB] hover:bg-[#3D5A58] hover:text-white rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[32px] disabled:opacity-45"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs sm:text-xs font-medium text-[#3D5A58] bg-[#E3ECEB] hover:bg-[#3D5A58] hover:text-white rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[32px] disabled:opacity-45"
                     >
                       {!isOnline ? (
                         <>
@@ -1487,7 +1487,7 @@ export default function App() {
                       setHistoryInitialFilter('未判定');
                       setIsHistoryOpen(true);
                     }}
-                    className="shrink-0 px-2 py-0.5 text-[11px] font-semibold text-[#3D5A58] bg-[#E3ECEB] hover:bg-[#d3e2e0] rounded-lg whitespace-nowrap transition-colors"
+                    className="shrink-0 px-2 py-0.5 text-xs font-semibold text-[#3D5A58] bg-[#E3ECEB] hover:bg-[#d3e2e0] rounded-lg whitespace-nowrap transition-colors"
                   >
                     未判定を開く
                   </button>
@@ -1641,7 +1641,7 @@ export default function App() {
                           <span className="text-[#6B6560] mx-1">/</span>
                           {isPreview || log.isOrganized ? log.title : 'フリー入力'}
                         </span>
-                        <span className="font-mono-num text-[11px] text-[#6B6560] shrink-0">
+                        <span className="font-mono-num text-xs text-[#6B6560] shrink-0">
                           {log.dateKey.slice(5)} {log.time} · {countR80Chars(body)}字
                           {isPreview && (
                             <span className="font-sans text-[#3D5A58] font-medium">
@@ -1657,7 +1657,7 @@ export default function App() {
                       </p>
 
                       {log.decision && (
-                        <p className="font-mono-num text-[11px] text-[#6B6560]">
+                        <p className="font-mono-num text-xs text-[#6B6560]">
                           完成度 {log.decision.rubric.r80Quality.score.toFixed(1)}/
                           {log.decision.rubric.r80Quality.maxScore} · 具体性{' '}
                           {log.decision.rubric.specificity.score.toFixed(1)}/
@@ -1670,7 +1670,7 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => setEditingLog(log)}
-                            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-[#2C2A29] bg-[#FFFFFF] border border-[#DFDAD2] hover:bg-[#E3ECEB] rounded-lg transition-colors"
+                            className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-[#2C2A29] bg-[#FFFFFF] border border-[#DFDAD2] hover:bg-[#E3ECEB] rounded-lg transition-colors"
                           >
                             <Pencil className="w-3 h-3 text-[#3D5A58]" />
                             {isSimple ? 'なおす' : '編集'}
@@ -1688,7 +1688,7 @@ export default function App() {
                               type="button"
                               disabled={!isOnline}
                               onClick={() => handleEvaluateLog(log)}
-                              className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-[#3D5A58] bg-[#E3ECEB] hover:bg-[#3D5A58] hover:text-white rounded-lg transition-colors disabled:opacity-45"
+                              className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-[#3D5A58] bg-[#E3ECEB] hover:bg-[#3D5A58] hover:text-white rounded-lg transition-colors disabled:opacity-45"
                             >
                               <Sparkles className="w-3 h-3" />
                               {isSimple ? 'AIチェック' : 'AI判定'}
@@ -1707,7 +1707,7 @@ export default function App() {
                             onClick={() =>
                               handleCopyPromptForText(log.rawText, `${log.dateKey}の記録`)
                             }
-                            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-[#2C2A29] bg-[#FFFFFF] border border-[#DFDAD2] hover:bg-[#F4F1EA] rounded-lg transition-colors"
+                            className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-[#2C2A29] bg-[#FFFFFF] border border-[#DFDAD2] hover:bg-[#F4F1EA] rounded-lg transition-colors"
                           >
                             <Copy className="w-3 h-3 text-[#6B6560]" />
                             {isSimple ? 'AIに送るコピー' : 'AI用コピー'}
@@ -1723,7 +1723,7 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => setJsonImportTarget({ open: true, log })}
-                            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-[#2C2A29] bg-[#FFFFFF] border border-[#DFDAD2] hover:bg-[#F4F1EA] rounded-lg transition-colors"
+                            className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-[#2C2A29] bg-[#FFFFFF] border border-[#DFDAD2] hover:bg-[#F4F1EA] rounded-lg transition-colors"
                           >
                             <FileJson className="w-3 h-3 text-[#6B6560]" />
                             {isSimple ? 'AIの返事を入れる' : 'JSON取込'}

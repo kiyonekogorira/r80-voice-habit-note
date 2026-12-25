@@ -135,7 +135,7 @@ export function RestoreConfirmModal({
                   : '重複を除いて統合（おすすめ）'}
               </button>
             </HoverTooltip>
-            <p className="text-[11px] text-[#6B6560] px-1 leading-relaxed">
+            <p className="text-xs text-[#6B6560] px-1 leading-relaxed">
               いま端末にある記録は残したまま、未登録の記録と追加カードだけを取り込みます。
             </p>
           </div>
@@ -154,7 +154,7 @@ export function RestoreConfirmModal({
                 {simpleMode ? '全部入れ替える（いまのメモは消えます）' : '全件上書き復元する'}
               </button>
             </HoverTooltip>
-            <p className="flex items-start gap-1.5 text-[11px] text-[#B86B27] px-1 leading-relaxed">
+            <p className="flex items-start gap-1.5 text-xs text-[#B86B27] px-1 leading-relaxed">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               現在の端末データ（記録{currentCounts.logs}件）はすべて置き換えられます。
             </p>

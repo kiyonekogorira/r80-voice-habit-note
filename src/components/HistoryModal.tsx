@@ -284,7 +284,7 @@ export function HistoryModal({
           {aiDecisionEnabled && unjudgedLogs.length > 0 && (
             <div className="space-y-1.5 pt-0.5">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[11px] text-[#6B6560] truncate">
+                <p className="text-xs text-[#6B6560] truncate">
                   {batchProgress
                     ? `まとめて判定中... ${batchProgress.current} / ${batchProgress.total} 件`
                     : isOnline
@@ -295,7 +295,7 @@ export function HistoryModal({
                   <button
                     type="button"
                     onClick={onCancelBatchEvaluate}
-                    className="shrink-0 px-2.5 py-1 text-[11px] font-medium text-[#B84A39] bg-[#FFFFFF] border border-[#DFDAD2] hover:bg-[#FAF8F5] rounded-lg min-h-[30px]"
+                    className="shrink-0 px-2.5 py-1 text-xs font-medium text-[#B84A39] bg-[#FFFFFF] border border-[#DFDAD2] hover:bg-[#FAF8F5] rounded-lg min-h-[30px]"
                   >
                     停止
                   </button>
@@ -310,7 +310,7 @@ export function HistoryModal({
                       <button
                         type="button"
                         onClick={() => setConfirmBatchOpen(true)}
-                        className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-white bg-[#3D5A58] hover:bg-[#314a48] rounded-lg min-h-[30px]"
+                        className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-white bg-[#3D5A58] hover:bg-[#314a48] rounded-lg min-h-[30px]"
                       >
                         <Sparkles className="w-3 h-3" />
                         まとめて判定（最大{Math.min(MAX_BATCH_EVALUATE, unjudgedLogs.length)}件）
@@ -321,7 +321,7 @@ export function HistoryModal({
               </div>
 
               {confirmBatchOpen && !batchProgress && isOnline && onBatchEvaluateLogs && (
-                <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#DFDAD2] text-[11px]">
+                <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#DFDAD2] text-xs">
                   <span className="text-[#2C2A29]">
                     未判定の先頭{' '}
                     <strong>{Math.min(MAX_BATCH_EVALUATE, unjudgedLogs.length)}件</strong>{' '}
@@ -352,7 +352,7 @@ export function HistoryModal({
             </div>
           )}
           {reflectionSummary && (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#6B6560] px-2.5 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#DFDAD2]">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#6B6560] px-2.5 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#DFDAD2]">
               <span className="font-mono-num">
                 70〜90字達成:{' '}
                 <strong className="text-[#2E7D5B]">
@@ -455,7 +455,7 @@ export function HistoryModal({
                               {isPreview ? '予習' : log.isOrganized ? '整理済み' : '未整理'}
                             </span>
                             {aiDecisionEnabled && !isPreview && !log.decision && (
-                              <span className="ml-0.5 inline-flex items-center px-1.5 py-0.5 rounded-full bg-[#F4F1EA] text-[#B86B27] border border-[#B86B27]/25 text-[10px] font-sans font-medium leading-none">
+                              <span className="ml-0.5 inline-flex items-center px-1.5 py-0.5 rounded-full bg-[#F4F1EA] text-[#B86B27] border border-[#B86B27]/25 text-xs font-sans font-medium leading-none">
                                 未判定
                               </span>
                             )}
@@ -492,7 +492,7 @@ export function HistoryModal({
 
                         {/* Decision Evaluation Summary if present */}
                         {log.decision && (
-                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#6B6560] font-mono-num">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#6B6560] font-mono-num">
                             <span>
                               完成度 {log.decision.rubric.r80Quality.score.toFixed(1)}/
                               {log.decision.rubric.r80Quality.maxScore}
@@ -511,7 +511,7 @@ export function HistoryModal({
 
                         {/* Tags as quiet inline text */}
                         {log.tags.length > 0 && (
-                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#6B6560]">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#6B6560]">
                             {log.tags.map((tag) => (
                               <span key={tag}>
                                 <HighlightedText text={tag} query={query} />

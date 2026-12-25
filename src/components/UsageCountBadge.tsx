@@ -25,7 +25,7 @@ export function UsageCountBadge({
     <HoverTooltip content={label} placement={placement} className={`shrink-0 ${className}`}>
       <span
         aria-label={label}
-        className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#E3ECEB] text-[#3D5A58] border border-[#3D5A58]/15 font-mono-num text-[11px] font-semibold leading-none select-none"
+        className="inline-flex items-center justify-center min-w-[1.35rem] h-[1.35rem] px-1.5 rounded-full bg-[#E3ECEB] text-[#3D5A58] border border-[#3D5A58]/15 font-mono-num text-xs font-semibold leading-none select-none"
       >
         {display}
       </span>

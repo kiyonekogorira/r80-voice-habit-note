@@ -158,7 +158,7 @@ export function HoverTooltip({
                 ? { top: `${pos.top}px`, left: `${pos.left}px` }
                 : { top: '-9999px', left: '-9999px' }
             }
-            className={`pointer-events-none fixed z-[100] w-max max-w-[min(256px,calc(100vw-20px))] rounded-xl bg-[#2C2A29] text-[#FAF8F5] px-3 py-2 text-[11px] font-normal leading-relaxed shadow-lg transition-all duration-150 ease-out ${
+            className={`pointer-events-none fixed z-[100] w-max max-w-[min(256px,calc(100vw-20px))] rounded-xl bg-[#2C2A29] text-[#FAF8F5] px-3 py-2 text-xs font-normal leading-relaxed shadow-lg transition-all duration-150 ease-out ${
               isVisible
                 ? 'opacity-100 translate-y-0'
                 : pos?.side === 'bottom'
