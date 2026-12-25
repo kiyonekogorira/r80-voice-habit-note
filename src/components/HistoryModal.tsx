@@ -128,20 +128,32 @@ export function HistoryModal({
     return { optimalCount, optimalRate, topTitles };
   }, [logs]);
 
-  const filterChips = useMemo(() => {
-    const base = aiDecisionEnabled
-      ? ['すべて', '未判定', '未整理', '整理済み', '予習']
-      : ['すべて', '未整理', '整理済み', '予習'];
+  const baseChips = useMemo(() => {
+    const chips = ['すべて'];
+    if (aiDecisionEnabled && unjudgedLogs.length > 0) {
+      chips.push('未判定');
+    }
+    chips.push('未整理', '整理済み', '予習');
+    return chips;
+  }, [aiDecisionEnabled, unjudgedLogs.length]);
+
+  const customTags = useMemo(() => {
     const tagSet = new Set<string>();
     for (const log of logs) {
+      const autoTags = new Set<string>([
+        '#未整理',
+        '#予習',
+        log.category ? `#${log.category}` : '',
+        log.title ? `#${log.title}` : '',
+      ]);
       for (const tag of log.tags) {
-        if (tag && tag !== '#未整理' && tag !== '#予習') {
+        if (tag && !autoTags.has(tag)) {
           tagSet.add(tag);
         }
       }
     }
-    return [...base, ...Array.from(tagSet)];
-  }, [logs, aiDecisionEnabled]);
+    return Array.from(tagSet);
+  }, [logs]);
 
   const filteredLogs = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -256,8 +268,8 @@ export function HistoryModal({
             />
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-            {filterChips.map((chip) => {
+          <div className="flex flex-wrap items-center gap-1.5">
+            {baseChips.map((chip) => {
               const isActive = activeFilter === chip;
               const chipTip =
                 chip === 'すべて'
@@ -268,9 +280,7 @@ export function HistoryModal({
                       ? 'フリー入力で保存した型未設定のメモだけを表示します'
                       : chip === '整理済み'
                         ? '60の型やカスタム型で整理済みの本番メモを表示します'
-                        : chip === '予習'
-                          ? '予習カードで練習して保存したメモを表示します'
-                          : `タグ「${chip}」が付いたメモだけに絞り込みます`;
+                        : '予習カードで練習して保存したメモを表示します';
               return (
                 <HoverTooltip
                   key={chip}
@@ -281,19 +291,33 @@ export function HistoryModal({
                   <button
                     type="button"
                     onClick={() => setActiveFilter(chip)}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 transition-colors min-h-[36px] ${
+                    className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 transition-colors min-h-[34px] ${
                       isActive
                         ? 'bg-[#3D5A58] text-white'
                         : 'bg-[#FAF8F5] text-[#6B6560] border border-[#DFDAD2] hover:text-[#2C2A29]'
                     }`}
                   >
-                    {chip === '未判定' && unjudgedLogs.length > 0
-                      ? `未判定（${unjudgedLogs.length}）`
-                      : chip}
+                    {chip === '未判定' ? `未判定（${unjudgedLogs.length}）` : chip}
                   </button>
                 </HoverTooltip>
               );
             })}
+
+            {customTags.length > 0 && (
+              <select
+                value={customTags.includes(activeFilter) ? activeFilter : ''}
+                onChange={(e) => setActiveFilter(e.target.value || 'すべて')}
+                aria-label="カスタムタグで絞り込む"
+                className="h-[34px] px-2.5 text-xs bg-[#FFFFFF] text-[#2C2A29] border border-[#DFDAD2] rounded-lg focus:outline-none focus:border-[#3D5A58]"
+              >
+                <option value="">タグで絞る...</option>
+                {customTags.map((tag) => (
+                  <option key={tag} value={tag}>
+                    {tag}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
 
           {aiDecisionEnabled && unjudgedLogs.length > 0 && (
