@@ -86,6 +86,7 @@ export interface R80Log {
   rawText: string;
   r80Text: string;
   length: number;
+  editedAt?: string;
   decision?: DecisionEvaluation;
 }
 

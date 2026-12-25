@@ -554,9 +554,13 @@ export default function App() {
 
   // Manual edit save
   const handleSaveEditedLog = (updatedLog: R80Log) => {
+    const savedLog: R80Log = {
+      ...updatedLog,
+      editedAt: new Date().toISOString(),
+    };
     setLogs((prev) =>
       prev
-        .map((item) => (item.id === updatedLog.id ? updatedLog : item))
+        .map((item) => (item.id === savedLog.id ? savedLog : item))
         .sort((a, b) => {
           const dateCmp = b.dateKey.localeCompare(a.dateKey);
           if (dateCmp !== 0) return dateCmp;

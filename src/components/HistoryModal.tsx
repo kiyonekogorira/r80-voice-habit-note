@@ -459,6 +459,13 @@ export function HistoryModal({
                                 未判定
                               </span>
                             )}
+                            {log.editedAt && (
+                              <HoverTooltip content="編集画面から変更を保存済みの記録です">
+                                <span className="ml-0.5 inline-flex items-center px-1.5 py-0.5 rounded-full bg-[#E3ECEB] text-[#3D5A58] border border-[#3D5A58]/20 text-xs font-sans font-medium leading-none">
+                                  保存済み
+                                </span>
+                              </HoverTooltip>
+                            )}
                           </div>
                         </div>
 
