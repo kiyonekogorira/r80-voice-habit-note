@@ -848,17 +848,40 @@ export function PreviewModal({
 
               {/* Sort & Theme Group Toggle */}
               <div className="flex items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={() => setGroupByTheme((prev) => !prev)}
-                  className={`px-2.5 min-h-[30px] text-[11px] font-medium rounded-lg border transition-colors whitespace-nowrap ${
-                    groupByTheme
-                      ? 'bg-[#E3ECEB] text-[#3D5A58] border-[#3D5A58]/40'
-                      : 'bg-[#FFFFFF] text-[#6B6560] border-[#DFDAD2] hover:text-[#2C2A29]'
-                  }`}
-                >
-                  テーマ別見出し：{groupByTheme ? 'ON' : 'OFF'}
-                </button>
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => setGroupByTheme((prev) => !prev)}
+                    className={`px-2.5 min-h-[30px] text-[11px] font-medium rounded-lg border transition-colors whitespace-nowrap ${
+                      groupByTheme
+                        ? 'bg-[#E3ECEB] text-[#3D5A58] border-[#3D5A58]/40'
+                        : 'bg-[#FFFFFF] text-[#6B6560] border-[#DFDAD2] hover:text-[#2C2A29]'
+                    }`}
+                  >
+                    テーマ別見出し：{groupByTheme ? 'ON' : 'OFF'}
+                  </button>
+                  <HoverTooltip
+                    placement="bottom"
+                    content="表示中の対象からまだ使ったことのない予習カードを優先して選びます"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const untried = filteredListCards.filter(
+                          (c) => (usageCounts[c.key] ?? 0) === 0,
+                        );
+                        const pool = untried.length > 0 ? untried : filteredListCards;
+                        if (pool.length === 0) return;
+                        const picked = pool[Math.floor(Math.random() * pool.length)];
+                        handleSelectCardFromList(picked);
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 min-h-[30px] text-[11px] font-medium bg-[#E3ECEB] text-[#3D5A58] hover:bg-[#d3e2e0] rounded-lg transition-colors whitespace-nowrap"
+                    >
+                      <Shuffle className="w-3 h-3 shrink-0" />
+                      未体験
+                    </button>
+                  </HoverTooltip>
+                </div>
                 <select
                   value={listSortBy}
                   onChange={(e) =>

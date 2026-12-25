@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Pencil, Search, Star, Trash2, X } from 'lucide-react';
+import { Check, Pencil, Search, Shuffle, Star, Trash2, X } from 'lucide-react';
 import { BUILTIN_CATEGORIES } from '../data/patterns';
 import type { R80Pattern } from '../types';
 import { HoverTooltip } from './HoverTooltip';
@@ -123,6 +123,15 @@ export function PatternsModal({
     cancelEdit();
   };
 
+  const handlePickUntriedRandom = () => {
+    const untried = patterns.filter((p) => (usageCounts[p.id] ?? 0) === 0);
+    const pool = untried.length > 0 ? untried : patterns;
+    if (pool.length === 0) return;
+    const picked = pool[Math.floor(Math.random() * pool.length)];
+    onSelectPattern(picked);
+    onClose();
+  };
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#2C2A29]/45 backdrop-blur-[2px] p-0 sm:p-4"
@@ -148,14 +157,29 @@ export function PatternsModal({
               お気に入り {validFavoriteCount}/{patterns.length}
             </span>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="閉じる"
-            className="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center text-[#6B6560] hover:text-[#2C2A29] rounded-xl transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-1 shrink-0">
+            <HoverTooltip
+              placement="bottom"
+              content="まだ使ったことのない型（0回）を優先してランダムに選びます"
+            >
+              <button
+                type="button"
+                onClick={handlePickUntriedRandom}
+                className="inline-flex items-center gap-1 px-2.5 min-h-[34px] text-[11px] font-medium bg-[#E3ECEB] text-[#3D5A58] hover:bg-[#d3e2e0] rounded-xl transition-colors whitespace-nowrap"
+              >
+                <Shuffle className="w-3.5 h-3.5 shrink-0" />
+                未体験ランダム
+              </button>
+            </HoverTooltip>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="閉じる"
+              className="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center text-[#6B6560] hover:text-[#2C2A29] rounded-xl transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* Search & Category Filter */}

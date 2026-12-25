@@ -109,6 +109,25 @@ export function HistoryModal({
     [logs, aiDecisionEnabled],
   );
 
+  const reflectionSummary = useMemo(() => {
+    if (logs.length === 0) return null;
+    let optimalCount = 0;
+    const titleCounts = new Map<string, number>();
+    for (const log of logs) {
+      const body = log.isOrganized && log.r80Text ? log.r80Text : log.rawText;
+      const len = countR80Chars(body);
+      if (len >= 70 && len <= 90) optimalCount += 1;
+      if (log.isOrganized && !isPreviewLog(log) && log.title) {
+        titleCounts.set(log.title, (titleCounts.get(log.title) ?? 0) + 1);
+      }
+    }
+    const topTitles = Array.from(titleCounts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3);
+    const optimalRate = Math.round((optimalCount / logs.length) * 100);
+    return { optimalCount, optimalRate, topTitles };
+  }, [logs]);
+
   const filterChips = useMemo(() => {
     const base = aiDecisionEnabled
       ? ['すべて', '未判定', '未整理', '整理済み', '予習']
@@ -329,6 +348,25 @@ export function HistoryModal({
                     </button>
                   </div>
                 </div>
+              )}
+            </div>
+          )}
+          {reflectionSummary && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#6B6560] px-2.5 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#DFDAD2]">
+              <span className="font-mono-num">
+                70〜90字達成:{' '}
+                <strong className="text-[#2E7D5B]">
+                  {reflectionSummary.optimalRate}%
+                </strong>{' '}
+                ({reflectionSummary.optimalCount}/{logs.length})
+              </span>
+              {reflectionSummary.topTitles.length > 0 && (
+                <span className="truncate">
+                  よく使う型:{' '}
+                  {reflectionSummary.topTitles
+                    .map(([title, cnt]) => `${title}(${cnt})`)
+                    .join(' · ')}
+                </span>
               )}
             </div>
           )}

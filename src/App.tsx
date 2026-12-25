@@ -201,6 +201,44 @@ export default function App() {
     };
   }, []);
 
+  // Close topmost open modal with Escape key
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (isHelpGuideOpen) {
+        setIsHelpGuideOpen(false);
+      } else if (editingLog) {
+        setEditingLog(null);
+      } else if (jsonImportTarget.open) {
+        setJsonImportTarget({ open: false, log: null });
+      } else if (pendingRestore) {
+        setPendingRestore(null);
+      } else if (isSettingsOpen) {
+        setIsSettingsOpen(false);
+      } else if (isPreviewOpen) {
+        setIsPreviewOpen(false);
+      } else if (isHistoryOpen) {
+        setIsHistoryOpen(false);
+      } else if (isPatternsOpen) {
+        setIsPatternsOpen(false);
+      } else if (isMobileDecisionOpen) {
+        setIsMobileDecisionOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [
+    isHelpGuideOpen,
+    editingLog,
+    jsonImportTarget.open,
+    pendingRestore,
+    isSettingsOpen,
+    isPreviewOpen,
+    isHistoryOpen,
+    isPatternsOpen,
+    isMobileDecisionOpen,
+  ]);
+
   const showToast = useCallback((message: string) => {
     setToastMessage(message);
     if (toastTimerRef.current !== null) {
@@ -1241,6 +1279,12 @@ export default function App() {
                 ref={textareaRef}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
+                onKeyDown={(e) => {
+                  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    e.preventDefault();
+                    handleSave();
+                  }
+                }}
                 placeholder={
                   selectedPattern
                     ? '上のガイドを見ながら、自分の言葉で80字前後に話してみましょう...'

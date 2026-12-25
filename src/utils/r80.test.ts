@@ -5,9 +5,14 @@ import {
   calculateStreak,
   countPatternUsage,
   countPreviewCardUsage,
+  countR80Chars,
   formatDateKey,
   getCharCountEvaluation,
+  mergeBackupData,
+  parseAiImportJson,
+  parsePreviewCardImportJson,
   runLocalSelfCheck,
+  stripPreviewConnectors,
 } from './r80';
 
 function makeLog(overrides: Partial<R80Log> = {}): R80Log {
@@ -116,5 +121,86 @@ describe('runLocalSelfCheck', () => {
     const result = runLocalSelfCheck('今日はたのしかった');
     assert.equal(result.passedCount, 0);
     assert.ok(result.items.every((item) => !item.passed));
+  });
+});
+
+describe('stripPreviewConnectors / countR80Chars', () => {
+  it('全角括弧のつなぎ言葉を除去し、改行を除いた文字数を数える', () => {
+    const sample = '朝に音読した。（なぜなら）集中できたからだ。';
+    assert.equal(stripPreviewConnectors(sample), '朝に音読した。集中できたからだ。');
+    assert.equal(countR80Chars('あいう\nえお'), 5);
+  });
+});
+
+describe('parseAiImportJson', () => {
+  it('コードフェンスや前置き付きの JSON 文字列を正しく抽出する', () => {
+    const raw =
+      '以下が結果です:\n```json\n{"category":"基本","title":"標準・印象","r80":"今日は朝の散歩で頭がすっきりした。"}\n```';
+    const parsed = parseAiImportJson(raw);
+    assert.equal(parsed.category, '基本');
+    assert.equal(parsed.title, '標準・印象');
+    assert.equal(parsed.r80, '今日は朝の散歩で頭がすっきりした。');
+  });
+
+  it('必須キー不足の JSON でエラーを投げる', () => {
+    assert.throws(() => parseAiImportJson('{"category":"基本"}'));
+  });
+});
+
+describe('parsePreviewCardImportJson', () => {
+  it('正常な予習カード JSON をパースできる', () => {
+    const raw = JSON.stringify({
+      category: '予習・行動',
+      title: '朝の一歩',
+      lens: '事実 → 理由 → 行動',
+      scene: '日常・学習',
+      reframing: 'discovery',
+      guide: '【事実】。（なぜなら）【理由】。（だから）【行動】。',
+      r80WithConnectors:
+        '朝の10分で音読したことで英語がすっと出てきた。（なぜなら）寝起きで雑念が少なかったからだ。（だから）明日も同じ時間に音読を続ける。',
+      connectorNotes: ['理由をつなぐ', '行動へつなぐ'],
+    });
+    const res = parsePreviewCardImportJson(raw, []);
+    assert.equal(res.card.title, '朝の一歩');
+    assert.equal(res.card.reframing, 'discovery');
+    assert.equal(res.duplicateCard, null);
+  });
+
+  it('文頭括弧で始まる本文を拒否する', () => {
+    const raw = JSON.stringify({
+      title: 'NG例',
+      r80WithConnectors: '（なぜなら）朝から眠かったからだ。だから早く寝る。',
+    });
+    assert.throws(() => parsePreviewCardImportJson(raw, []));
+  });
+});
+
+describe('mergeBackupData', () => {
+  it('重複ログを除外し、お気に入りを和集合で統合する', () => {
+    const existingLog = makeLog({ id: 100, patternId: 1 });
+    const incomingDup = makeLog({ id: 100, patternId: 1 });
+    const incomingNew = makeLog({ id: 200, patternId: 2 });
+
+    const merged = mergeBackupData(
+      {
+        logs: [existingLog],
+        customPatterns: [],
+        customPreviewCards: [],
+        favorites: [1, 3],
+      },
+      {
+        logs: [incomingDup, incomingNew],
+        customPatterns: [
+          { id: 61, category: '独自', title: 'テスト型', guide: 'テスト', isCustom: true },
+        ],
+        customPreviewCards: [],
+        favorites: [3, 5],
+      },
+    );
+
+    assert.equal(merged.logs.length, 2);
+    assert.equal(merged.addedLogsCount, 1);
+    assert.equal(merged.addedPatternsCount, 1);
+    assert.deepEqual(merged.favorites.sort((a, b) => a - b), [1, 3, 5]);
   });
 });
