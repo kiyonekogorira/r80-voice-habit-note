@@ -1,0 +1,2441 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>R80 音声習慣化ノート</title>
+  <style>
+    /* =========================================================
+       カラーパレット・基本リセット（完全オフライン・外部CDNなし）
+       iPhone SE (375x667) 基準・100dvh 固定単一画面設計
+       ========================================================= */
+    :root {
+      --bg-base: #F4F1EA;
+      --bg-card: #FAF8F5;
+      --bg-input: #FFFFFF;
+      --text-main: #2C2A29;
+      --text-sub: #6B6560;
+      --accent: #3D5A58;
+      --accent-soft: #E3ECEB;
+      --border-soft: #DFDAD2;
+      --ok: #2E7D5B;
+      --ok-soft: #E4F2EC;
+      --warn: #B86B27;
+      --warn-soft: #F9EFE4;
+      --rec: #B84A39;
+      --highlight: #FDE68A;
+      --star-bg: #FDF6E7;
+      --star-border: #E3C285;
+      --star-color: #C7821A;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --radius-pill: 9999px;
+      --shadow-sm: 0 1px 2px rgba(44, 42, 41, 0.06);
+      --shadow-lg: 0 12px 28px rgba(44, 42, 41, 0.22);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      line-height: 1.45;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: none;
+      padding: 0;
+      transition: transform 90ms ease, background-color 140ms ease, opacity 120ms ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* =========================================================
+       メイン単一画面レイアウト（100dvh・スクロールなし）
+       ========================================================= */
+    .app-root {
+      width: 100%;
+      max-width: 448px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    /* 1. ヘッダーバー */
+    .app-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .header-left {
+      min-width: 0;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-stats {
+      margin: 1px 0 0;
+      font-size: 10.5px;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      padding: 5px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+
+    .pill-btn.accent {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* 2. 2層型バー（1行横スクロール） */
+    .chip-row {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding-bottom: 2px;
+    }
+
+    .fav-chip {
+      flex-shrink: 0;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .fav-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    /* 3. メイン入力カード */
+    .main-card {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    /* 入力中も消えない参照バー */
+    .ref-bar {
+      flex-shrink: 0;
+      padding: 7px 9px;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: transform 120ms ease;
+    }
+
+    .ref-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .ref-sub {
+      color: var(--text-sub);
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .ref-guide {
+      margin: 0;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--text-main);
+    }
+
+    /* 唯一伸縮するテキストエリア */
+    .main-textarea {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      resize: none;
+      overflow-y: auto;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 14.5px;
+      line-height: 1.6;
+      outline: none;
+    }
+
+    .main-textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(61, 90, 88, 0.16);
+    }
+
+    .main-textarea::placeholder {
+      color: #9A938B;
+      font-size: 12.5px;
+    }
+
+    /* リアルタイム80字カウンター */
+    .counter-wrap {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .counter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    .counter-status {
+      font-weight: 600;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .counter-num {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      border-radius: var(--radius-pill);
+      background: var(--border-soft);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      transition: width 160ms ease, background-color 160ms ease;
+    }
+
+    /* 4. フッター操作バー */
+    .app-footer {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .action-btn {
+      padding: 10px 6px;
+      border-radius: var(--radius-md);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: var(--accent);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .action-btn.secondary {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      color: var(--text-main);
+    }
+
+    .action-btn.save {
+      background: var(--ok);
+    }
+
+    .action-btn.recording {
+      background: var(--rec);
+    }
+
+    .mic-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      flex-shrink: 0;
+    }
+
+    .recording .mic-dot {
+      animation: pulse 1s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(1.25); }
+    }
+
+    .footer-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 16px;
+      padding: 0 2px;
+    }
+
+    .toast-msg {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .clear-link {
+      font-size: 10.5px;
+      color: var(--text-sub);
+      text-decoration: underline;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================
+       モーダル共通スタイル
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      background: rgba(44, 42, 41, 0.48);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 448px;
+      height: 88dvh;
+      max-height: 88dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .modal-panel.compact {
+      height: auto;
+      max-height: 90dvh;
+    }
+
+    .modal-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      background: var(--bg-card);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .modal-sub {
+      margin: 1px 0 0;
+      font-size: 10.5px;
+      color: var(--text-sub);
+    }
+
+    .close-btn {
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-input);
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .toolbar {
+      flex-shrink: 0;
+      padding: 8px 12px 6px;
+      background: var(--bg-base);
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 6px 32px 6px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-input);
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--border-soft);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear.visible {
+      display: flex;
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding-bottom: 2px;
+    }
+
+    .chip {
+      flex-shrink: 0;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-input);
+      color: var(--text-sub);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .modal-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 8px 12px 12px;
+      background: var(--bg-base);
+    }
+
+    .modal-footer {
+      flex-shrink: 0;
+      padding: 8px 10px;
+      border-top: 1px solid var(--border-soft);
+      background: var(--bg-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .footer-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      padding: 5px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .mini-btn.accent {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .mini-btn.ok {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #FFFFFF;
+    }
+
+    .mini-btn.danger {
+      color: var(--rec);
+      margin-left: auto;
+    }
+
+    /* 履歴日付グループ見出し（sticky） */
+    .date-header {
+      position: sticky;
+      top: -8px;
+      z-index: 4;
+      background: var(--bg-base);
+      padding: 6px 2px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-soft);
+      margin: 6px 0 8px;
+    }
+
+    .date-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .log-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 9px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .log-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--text-sub);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 220px;
+    }
+
+    .badge.pending {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .badge.done {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .badge.accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .tag-pill {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+    }
+
+    .log-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .log-text {
+      margin: 1px 0 0;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .r80-box {
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+    }
+
+    .raw-details summary {
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-sub);
+      user-select: none;
+    }
+
+    .search-hl {
+      background: var(--highlight);
+      color: var(--text-main);
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    /* 全60型モーダル用 */
+    .pattern-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 8px 9px;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pattern-item.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .pattern-select {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .pattern-head {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .pattern-guide {
+      margin: 2px 0 0;
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--text-main);
+    }
+
+    .star-btn {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-card);
+      color: var(--text-sub);
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .star-btn.is-fav {
+      color: var(--star-color);
+      border-color: var(--star-border);
+      background: var(--star-bg);
+    }
+
+    /* =========================================================
+       予習カード・リフレーミング支援モーダル（新仕様）
+       ========================================================= */
+    .preview-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      background: var(--bg-base);
+    }
+
+    .preview-card-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .preview-card-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.35;
+    }
+
+    .preview-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .preview-guide-box {
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px dashed var(--border-soft);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.45;
+    }
+
+    .preview-text-block {
+      padding: 8px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .preview-text-block.accent-block {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .preview-block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+
+    .connector-hl {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .notes-box {
+      padding: 8px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .notes-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .notes-list {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--text-sub);
+    }
+
+    .notes-list li {
+      margin-bottom: 2px;
+    }
+
+    .preview-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    /* JSON取込モーダル本文 */
+    .json-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+    }
+
+    .json-textarea {
+      width: 100%;
+      min-height: 150px;
+      resize: vertical;
+      padding: 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-input);
+      font-size: 11.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      line-height: 1.45;
+      outline: none;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 12px;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-root">
+    <!-- 1. ヘッダーバー -->
+    <header class="app-header">
+      <div class="header-left">
+        <h1 class="app-title">R80 ノート</h1>
+        <p id="streakText" class="header-stats">連続0日・計0件</p>
+      </div>
+      <div class="header-actions">
+        <button id="randomBtn" type="button" class="pill-btn">ランダム</button>
+        <button id="patternsBtn" type="button" class="pill-btn accent">全60型</button>
+        <button id="previewBtn" type="button" class="pill-btn">予習</button>
+        <button id="historyBtn" type="button" class="pill-btn accent">履歴</button>
+      </div>
+    </header>
+
+    <!-- 2. 2層型バー（フリー + お気に入り5型） -->
+    <nav id="favChips" class="chip-row no-scrollbar" aria-label="フリーとお気に入り型"></nav>
+
+    <!-- 3. メイン入力カード -->
+    <main class="main-card">
+      <!-- 入力中も消えない参照バー -->
+      <div id="refBar" class="ref-bar">
+        <div class="ref-top">
+          <span id="refTitle">フリー入力（未整理）</span>
+          <span id="refSub" class="ref-sub">自由記述</span>
+        </div>
+        <p id="refGuide" class="ref-guide">思ったことをそのまま話して保存。あとでAIに型判定を任せられます。</p>
+      </div>
+
+      <!-- テキストエリア（唯一伸縮） -->
+      <textarea
+        id="inputArea"
+        class="main-textarea"
+        placeholder="下の「音声入力」ボタンを押すか、iPhoneキーボードのマイクで話してください。"
+        aria-label="R80入力テキスト"
+      ></textarea>
+
+      <!-- リアルタイム80字カウンター -->
+      <div class="counter-wrap">
+        <div class="counter-row">
+          <span id="countStatus" class="counter-status">目標：80字前後（70〜90字）</span>
+          <span class="counter-num"><span id="charCount">0</span> / 80字</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressBar" class="progress-fill"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 4. フッター操作バー -->
+    <footer class="app-footer">
+      <div class="action-grid">
+        <button id="micBtn" type="button" class="action-btn">
+          <span class="mic-dot"></span>
+          <span id="micLabel">音声入力</span>
+        </button>
+        <button id="copyPromptBtn" type="button" class="action-btn secondary">AI用コピー</button>
+        <button id="saveBtn" type="button" class="action-btn save">保存する</button>
+      </div>
+      <div class="footer-meta">
+        <span id="toast" class="toast-msg" role="status" aria-live="polite"></span>
+        <button id="clearBtn" type="button" class="clear-link">クリア</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 5. 全60型選択モーダル -->
+  <div id="patternsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="全60型から選ぶ">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">全60型から選ぶ</h2>
+          <p id="patternsCountText" class="modal-sub">お気に入り 5 / 5</p>
+        </div>
+        <button id="closePatternsBtn" type="button" class="close-btn">閉じる</button>
+      </div>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <input id="patternSearchInput" type="search" class="search-input" placeholder="型を検索（カテゴリ・題名・ガイド）" autocomplete="off" />
+          <button id="patternSearchClearBtn" type="button" class="search-clear" aria-label="クリア">×</button>
+        </div>
+        <div id="patternCategoryChips" class="filter-chips no-scrollbar"></div>
+      </div>
+      <div id="patternsList" class="modal-scroll"></div>
+    </div>
+  </div>
+
+  <!-- 6. 予習カード・リフレーミング支援モーダル（文頭括弧なし・2段表示・使い分けメモ付き） -->
+  <div id="previewModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="予習カード">
+    <div class="modal-panel compact">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">予習カード・リフレーミング支援</h2>
+          <p class="modal-sub">直近3回と重複しないランダム選出</p>
+        </div>
+        <button id="closePreviewBtn" type="button" class="close-btn">閉じる</button>
+      </div>
+      <div class="preview-body">
+        <div class="preview-card-box">
+          <h3 id="previewCardTitle" class="preview-card-title">【今日のR80予習｜事実 → 理由 → 次の一手】</h3>
+          <div id="previewBadges" class="preview-badges"></div>
+          <div id="previewGuideBox" class="preview-guide-box"></div>
+
+          <!-- 1段目：つなぎ言葉付き -->
+          <div class="preview-text-block accent-block">
+            <div class="preview-block-head">
+              <span id="previewWithLabel" style="color:var(--accent);">つなぎ言葉付き（日常・学習）</span>
+              <span id="previewLenWith" class="badge done">0字（70〜90字適正）</span>
+            </div>
+            <p id="previewTextWith" class="log-text" style="margin:0;"></p>
+          </div>
+
+          <!-- 2段目：本文のみ -->
+          <div class="preview-text-block">
+            <div class="preview-block-head">
+              <span id="previewPlainLabel" style="color:var(--text-sub);">本文のみ（日常・学習）</span>
+              <span id="previewLenPlain" class="badge done">0字（目安60〜85字）</span>
+            </div>
+            <p id="previewTextPlain" class="log-text" style="margin:0;"></p>
+          </div>
+
+          <!-- つなぎ言葉の使い分けメモ -->
+          <div class="notes-box">
+            <div class="notes-title">つなぎ言葉の使い分けメモ</div>
+            <ul id="previewNotesList" class="notes-list"></ul>
+          </div>
+        </div>
+
+        <div class="preview-actions">
+          <button id="nextPreviewBtn" type="button" class="mini-btn accent" style="padding:8px;">別の予習カード</button>
+          <button id="usePreviewPatternBtn" type="button" class="mini-btn ok" style="padding:8px;">この型で話す</button>
+          <button id="copyPreviewJsonBtn" type="button" class="mini-btn" style="padding:8px;">予習JSONコピー</button>
+          <button id="copyPreviewPromptBtn" type="button" class="mini-btn" style="padding:8px;">外部AI用プロンプトコピー</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. 履歴・振り返りモーダル -->
+  <div id="historyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="履歴">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">これまでの記録</h2>
+          <p id="historyCountText" class="modal-sub">0件を表示中</p>
+        </div>
+        <button id="closeHistoryBtn" type="button" class="close-btn">閉じる</button>
+      </div>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <input id="searchInput" type="search" class="search-input" placeholder="キーワード検索（生入力・R80・カテゴリ・題名・タグ）" autocomplete="off" />
+          <button id="searchClearBtn" type="button" class="search-clear" aria-label="クリア">×</button>
+        </div>
+        <div id="filterChips" class="filter-chips no-scrollbar"></div>
+      </div>
+      <div id="historyList" class="modal-scroll"></div>
+      <div class="modal-footer">
+        <div class="footer-group">
+          <button id="exportMdBtn" type="button" class="mini-btn accent">表示中MDコピー</button>
+          <button id="backupJsonBtn" type="button" class="mini-btn">JSON保存</button>
+          <button id="restoreJsonBtn" type="button" class="mini-btn">JSON復元</button>
+          <input id="restoreFileInput" type="file" accept="application/json,.json" hidden />
+        </div>
+        <button id="openGlobalJsonBtn" type="button" class="mini-btn">JSON取込</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. JSON取込モーダル（Section 5.2 & 4.4 後方互換） -->
+  <div id="jsonModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="JSON取込">
+    <div class="modal-panel compact">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">JSON取込（新規型・予習JSON対応）</h2>
+          <p id="jsonTargetInfo" class="modal-sub">既存の型へ紐づけ／新規型を自動追加</p>
+        </div>
+        <button id="closeJsonBtn" type="button" class="close-btn">閉じる</button>
+      </div>
+      <div class="json-body">
+        <p style="margin:0; font-size:11px; color:var(--text-sub);">
+          AIが返したJSON（または予習カードJSON）を貼り付けてください。前後の説明文や ```json 囲みがあっても自動で抽出します。
+        </p>
+        <textarea
+          id="jsonInputArea"
+          class="json-textarea"
+          placeholder='{&#10;  "isNew": false,&#10;  "category": "更新",&#10;  "title": "過去との対比",&#10;  "guide": "「以前は〇〇と思っていたけれど、今回〜と気づいた理由は〜」",&#10;  "r80": "70〜90字に整えたR80の文章"&#10;}'
+        ></textarea>
+        <div style="display:flex; justify-content:flex-end; gap:6px;">
+          <button id="cancelJsonBtn" type="button" class="mini-btn">キャンセル</button>
+          <button id="applyJsonBtn" type="button" class="mini-btn ok" style="padding:6px 12px;">取り込む</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. 全60型マスターデータ（ID 1〜60 完全収録）
+    // =========================================================
+    const BUILTIN_PATTERNS = [
+      // 基本 (1-10)
+      { id: 1, category: '基本', title: '標準・印象', guide: '「今聴いた内容で印象に残ったのは〇〇で、理由は〜」', isCustom: false },
+      { id: 2, category: '基本', title: '発見・驚き', guide: '「一番意外だったのは〇〇という点で、なぜなら今まで〜と思っていたから」', isCustom: false },
+      { id: 3, category: '基本', title: 'キーワード抽出', guide: '「特に刺さった言葉は〇〇で、その言葉に惹かれた理由は〜」', isCustom: false },
+      { id: 4, category: '基本', title: '本質・核心', guide: '「この話の核心は〇〇だと感じて、そう思う理由は〜」', isCustom: false },
+      { id: 5, category: '基本', title: '具体例フォーカス', guide: '「特にわかりやすかったのは〇〇の例で、その理由は〜」', isCustom: false },
+      { id: 6, category: '基本', title: '全体像・枠組み', guide: '「この話の全体像は〇〇という流れで、特に押さえたい点は〜」', isCustom: false },
+      { id: 7, category: '基本', title: '意外なつながり', guide: '「一見別々に見えた〇〇と〜がつながっていて、理由は〜」', isCustom: false },
+      { id: 8, category: '基本', title: '数字・データの印象', guide: '「気になった数字は〇〇で、そこから見えたことは〜」', isCustom: false },
+      { id: 9, category: '基本', title: '前提・土台', guide: '「この話の土台になっているのは〇〇という前提で、大事だと思う理由は〜」', isCustom: false },
+      { id: 10, category: '基本', title: '記憶に残る場面', guide: '「映像のように残った場面は〇〇で、そう感じた理由は〜」', isCustom: false },
+
+      // 実践 (11-20)
+      { id: 11, category: '実践', title: '明日の一歩', guide: '「明日から試したいのは〇〇で、こう活かしたい理由は〜」', isCustom: false },
+      { id: 12, category: '実践', title: '応用・転用', guide: '「この考え方を〇〇の場面で使いたくて、その理由は〜」', isCustom: false },
+      { id: 13, category: '実践', title: '引き算・やめること', guide: '「これを機にやめたいのは〇〇で、その理由は〜」', isCustom: false },
+      { id: 14, category: '実践', title: '小さな工夫', guide: '「手持ちの〇〇と組み合わせたいと思って、狙いは〜」', isCustom: false },
+      { id: 15, category: '実践', title: '再現・手順化', guide: '「自分で再現するならまず〇〇から始めたくて、理由は〜」', isCustom: false },
+      { id: 16, category: '実践', title: '最初の5分', guide: '「まず最初の5分でやるなら〇〇で、そこから始めたい理由は〜」', isCustom: false },
+      { id: 17, category: '実践', title: '仕組み・習慣化', guide: '「気合に頼らず続けるなら〇〇を仕組み化して、狙いは〜」', isCustom: false },
+      { id: 18, category: '実践', title: '環境づくり', guide: '「やりやすくするために変えたい環境は〇〇で、理由は〜」', isCustom: false },
+      { id: 19, category: '実践', title: '道具・資源の活用', guide: '「手持ちの〇〇を使えばできそうで、活かしたいポイントは〜」', isCustom: false },
+      { id: 20, category: '実践', title: '失敗の予防', guide: '「つまずきそうな点は〇〇だから、先に〜しておきたい理由は〜」', isCustom: false },
+
+      // 更新 (21-30)
+      { id: 21, category: '更新', title: '過去との対比', guide: '「以前は〇〇と思っていたけれど、今回〜と気づいた理由は〜」', isCustom: false },
+      { id: 22, category: '更新', title: '常識の逆転', guide: '「普通は〇〇と言われがちだけど、〜という視点が新鮮で理由は〜」', isCustom: false },
+      { id: 23, category: '更新', title: '視点の切り替え', guide: '「〇〇の側から見直すと印象が変わって、理由は〜」', isCustom: false },
+      { id: 24, category: '更新', title: 'メリットと課題', guide: '「良い点は〇〇だけど気をつけたいのは〜で、理由は〜」', isCustom: false },
+      { id: 25, category: '更新', title: '共通点の発見', guide: '「この話は〇〇とも共通していると感じて、理由は〜」', isCustom: false },
+      { id: 26, category: '更新', title: '違いの明確化', guide: '「似ている〇〇との一番の違いは〜で、見分けるポイントは〜」', isCustom: false },
+      { id: 27, category: '更新', title: '優先順位の変化', guide: '「大事にしたい順番が〇〇から〜に変わって、理由は〜」', isCustom: false },
+      { id: 28, category: '更新', title: '短期と長期', guide: '「すぐ効くのは〇〇だけど長い目で見ると〜が大事で、理由は〜」', isCustom: false },
+      { id: 29, category: '更新', title: '量と質', guide: '「今は〇〇の量を増やす時期だ（質を高める時期だ）と感じて、理由は〜」', isCustom: false },
+      { id: 30, category: '更新', title: '理想と現実の差', guide: '「理想は〇〇だけど今の現実は〜で、埋めたい部分は〜」', isCustom: false },
+
+      // 疑問 (31-40)
+      { id: 31, category: '疑問', title: '純粋な疑問', guide: '「もっと知りたいのは〇〇で、気になった理由は〜」', isCustom: false },
+      { id: 32, category: '疑問', title: '前提への問い', guide: '「そもそも〇〇が成り立つのかが気になって、理由は〜」', isCustom: false },
+      { id: 33, category: '疑問', title: '例外・別のケース', guide: '「もし〇〇の状況だったらどうなるか考えていて、理由は〜」', isCustom: false },
+      { id: 34, category: '疑問', title: '背景・歴史', guide: '「なぜ〇〇が生まれたのか背景を知りたくて、理由は〜」', isCustom: false },
+      { id: 35, category: '疑問', title: '自分の言葉で仮説', guide: '「はっきりとは分からないけれど〇〇ではないかと思って、理由は〜」', isCustom: false },
+      { id: 36, category: '疑問', title: '原因のさかのぼり', guide: '「そもそもなぜ〇〇が起きるのか原因を探りたくて、理由は〜」', isCustom: false },
+      { id: 37, category: '疑問', title: '反対の立場', guide: '「もし反対の立場なら〇〇と反論しそうで、気になる理由は〜」', isCustom: false },
+      { id: 38, category: '疑問', title: '条件の変化', guide: '「〇〇という条件が変わったらどうなるか考えていて、理由は〜」', isCustom: false },
+      { id: 39, category: '疑問', title: '次に調べること', guide: '「次に調べてみたいのは〇〇で、確認したい理由は〜」', isCustom: false },
+      { id: 40, category: '疑問', title: '専門外の置き換え', guide: '「これを身近な〇〇にたとえるとどうなるか考えていて、理由は〜」', isCustom: false },
+
+      // 意見 (41-50)
+      { id: 41, category: '意見', title: '強い共感', guide: '「一番共感したのは〇〇という主張で、自分も〜だから」', isCustom: false },
+      { id: 42, category: '意見', title: '小さな違和感', guide: '「少し引っかかったのは〇〇の部分で、その理由は〜」', isCustom: false },
+      { id: 43, category: '意見', title: '別の角度からの提案', guide: '「〇〇という意見に賛成だけど、さらに〜も大事だと思って理由は〜」', isCustom: false },
+      { id: 44, category: '意見', title: '自分の体験との接続', guide: '「自分の〇〇という経験と重なって、特に〜と感じた理由は〜」', isCustom: false },
+      { id: 45, category: '意見', title: '誰かに伝えたい', guide: '「この話は〇〇な人に伝えたくて、その理由は〜」', isCustom: false },
+      { id: 46, category: '意見', title: '納得できた根拠', guide: '「特に納得できたのは〇〇という根拠で、説得力を感じた理由は〜」', isCustom: false },
+      { id: 47, category: '意見', title: '説明のうまさ', guide: '「伝え方でうまいと感じたのは〇〇の部分で、参考になる理由は〜」', isCustom: false },
+      { id: 48, category: '意見', title: '足りない視点', guide: '「あともう少し〇〇の視点があると良くて、その理由は〜」', isCustom: false },
+      { id: 49, category: '意見', title: '立場ごとの見え方', guide: '「〇〇の立場から見るとまた違って見えて、理由は〜」', isCustom: false },
+      { id: 50, category: '意見', title: '自分の強みとの接続', guide: '「自分の〇〇という得意なことと相性が良くて、理由は〜」', isCustom: false },
+
+      // 省エネ (51-60)
+      { id: 51, category: '省エネ', title: '1行要約', guide: '「一言でいうと〇〇という話で、大事なポイントは〜」', isCustom: false },
+      { id: 52, category: '省エネ', title: '気分・感情ベース', guide: '「聴いていて〇〇な気分になって、その理由は〜」', isCustom: false },
+      { id: 53, category: '省エネ', title: '点数・評価', guide: '「自分にとって役立ち度は〇〇点で、その理由は〜」', isCustom: false },
+      { id: 54, category: '省エネ', title: '好き・苦手', guide: '「率直に〇〇の部分が好き（苦手）で、理由は〜」', isCustom: false },
+      { id: 55, category: '省エネ', title: '次回へのメモ', guide: '「あとで聞き直したいのは〇〇の部分で、理由は〜」', isCustom: false },
+      { id: 56, category: '省エネ', title: '今日のひとこと', guide: '「今日の自分へのメモは〇〇で、忘れたくない理由は〜」', isCustom: false },
+      { id: 57, category: '省エネ', title: '3つのうちの1つ', guide: '「いろいろあった中で1つだけ選ぶなら〇〇で、理由は〜」', isCustom: false },
+      { id: 58, category: '省エネ', title: 'いまのモヤモヤ', guide: '「まだ言葉にならないけど〇〇が気になって、理由は〜」', isCustom: false },
+      { id: 59, category: '省エネ', title: 'テンション変化', guide: '「聴く前より〇〇な気持ちに傾いて、きっかけは〜」', isCustom: false },
+      { id: 60, category: '省エネ', title: '1週間後の確認', guide: '「1週間後に振り返りたいのは〇〇で、確かめたい理由は〜」', isCustom: false }
+    ];
+
+    // =========================================================
+    // 2. 予習カード・リフレーミング支援プール（全8件・文頭括弧なし）
+    //    つなぎ言葉付き：70〜90字 / 本文のみ（（）除外）：60〜85字
+    // =========================================================
+    const REFRAME_LABELS = {
+      discovery: 'discovery（気づき・確認）',
+      growth: 'growth（伸びしろ・予防）',
+      care: 'care（いたわり・調整）'
+    };
+
+    const PREVIEW_CARDS = [
+      {
+        key: 'fact_reason_action|なぜなら/だから',
+        patternId: 11,
+        category: '実践',
+        title: '明日の一歩',
+        lensTitle: '事実 → 理由 → 次の一手',
+        scene: '日常・学習',
+        reframing: 'discovery',
+        guide: '【事実】、（なぜなら）【理由】からだ。（だから）【次の一手】。',
+        connectors: ['（なぜなら）', '（だから）'],
+        r80WithConnectors: '朝に英語を3文だけ音読したら、いつもよりすっと頭に入った。（なぜなら）寝起きで雑念が少なかったからだ。（だから）明日もコーヒーをいれる前に音読を続ける。',
+        connectorNotes: [
+          '理由をつなぐ：（なぜなら）（文末は「〜からだ」とセットにすると整います）',
+          '行動へつなぐ：理由を受けて自然に決めたことなら（だから）、対策や工夫を打つなら（そこで）がしっくりきます。'
+        ]
+      },
+      {
+        key: 'stumble_cause_measure|というのも/そこで',
+        patternId: 20,
+        category: '実践',
+        title: '失敗の予防',
+        lensTitle: 'つまずき → 原因 → 対策',
+        scene: '日常・仕事',
+        reframing: 'growth',
+        guide: '【事実】、（というのも）【原因】からだ。（そこで）【対策】。',
+        connectors: ['（というのも）', '（そこで）'],
+        r80WithConnectors: '夕方に作業の手が止まってしまった。（というのも）昼食後に一度も休憩を取らずに続けていたからだ。（そこで）明日は15時に5分だけ席を立って目を休める。',
+        connectorNotes: [
+          '原因を補足する：（というのも）を使うと、言い訳っぽくならず柔らかい流れになります。',
+          '対策を打ち出す：具体的な予防策や工夫を決めるときは（そこで）を置くと締まります。'
+        ]
+      },
+      {
+        key: 'friction_dig_insight|というのも/つまり',
+        patternId: 42,
+        category: '意見',
+        title: '小さな違和感',
+        lensTitle: '違和感 → 掘り下げ → 気づき',
+        scene: '読書・インプット',
+        reframing: 'discovery',
+        guide: '【違和感】、（というのも）【背景】からだ。（つまり）【気づき】。',
+        connectors: ['（というのも）', '（つまり）'],
+        r80WithConnectors: '本の解説に少し引っかかりを覚えた。（というのも）自分の現場では前提条件が少し違っていたからだ。（つまり）知識はそのまま使わず自分の環境へ置き換えるのが大事だ。',
+        connectorNotes: [
+          '背景を添える：（というのも）で自分の状況や前提を補足すると、違和感の正体が見えます。',
+          '学びをまとめる：最後に（つまり）を置くと、自分なりの結論へすっきり着地できます。'
+        ]
+      },
+      {
+        key: 'fatigue_reason_care|なぜなら/なので',
+        patternId: 52,
+        category: '省エネ',
+        title: '気分・感情ベース',
+        lensTitle: '疲労 → 理由 → 調整',
+        scene: '心身・休息',
+        reframing: 'care',
+        guide: '【状態】、（なぜなら）【理由】からだ。（なので）【調整】。',
+        connectors: ['（なぜなら）', '（なので）'],
+        r80WithConnectors: '夜の集中力が落ちてきたと感じた。（なぜなら）今日は午前中から会議が続いて頭を使いすぎたからだ。（なので）今夜は予定を切り上げて早めに休み、明日の余力を守る。',
+        connectorNotes: [
+          '状態を客観視する：（なぜなら）で疲れの原因を言葉にすると、自分を責めずに済みます。',
+          '優しく切り替える：（なので）は肩の力を抜いて休息や調整を決めたいときに合います。'
+        ]
+      },
+      {
+        key: 'stuck_reframe_step|けれど/そこで',
+        patternId: 16,
+        category: '実践',
+        title: '最初の5分',
+        lensTitle: '迷い → 視点転換 → 小さな一歩',
+        scene: '仕事・タスク',
+        reframing: 'growth',
+        guide: '【迷い】、（けれど）【視点転換】。（そこで）【最初の5分】。',
+        connectors: ['（けれど）', '（そこで）'],
+        r80WithConnectors: '資料の構成が決まらず手が止まっていた。（けれど）最初から完璧な流れを作る必要はないと気づいた。（そこで）まずは見出しを3つだけ書き出して全体の輪郭をつかむ。',
+        connectorNotes: [
+          '流れを変える：行き詰まりから視点を切り替えるときは（けれど）が自然に入ります。',
+          '着手を軽くする：切り替えた視点から具体的な最初の一歩を出すときは（そこで）が効果的です。'
+        ]
+      },
+      {
+        key: 'past_contrast_continue|しかし/だから',
+        patternId: 21,
+        category: '更新',
+        title: '過去との対比',
+        lensTitle: '過去の思い込み → 発見 → 継続',
+        scene: '学習・振り返り',
+        reframing: 'discovery',
+        guide: '【以前の考え】、（しかし）【新しい発見】。（だから）【続けること】。',
+        connectors: ['（しかし）', '（だから）'],
+        r80WithConnectors: '以前は長いメモほど価値があると思っていた。（しかし）80字に絞る方が要点を自分の言葉で掴みやすいと分かった。（だから）今後も短く言い切る練習を毎日続けていく。',
+        connectorNotes: [
+          '変化を際立たせる：過去と現在の対比をはっきり出したいときは（しかし）が合います。',
+          '納得を習慣につなぐ：腑に落ちた結果として継続を決めるときは（だから）が自然です。'
+        ]
+      },
+      {
+        key: 'rush_fact_kindness|ただ/だから',
+        patternId: 56,
+        category: '省エネ',
+        title: '今日のひとこと',
+        lensTitle: '焦り → 事実確認 → いたわり',
+        scene: '日常・メンタル',
+        reframing: 'care',
+        guide: '【焦り】、（ただ）【できた事実】。（だから）【自分への声かけ】。',
+        connectors: ['（ただ）', '（だから）'],
+        r80WithConnectors: '予定通りに進まず少し焦る気持ちが出た。（ただ）振り返ると急な対応を2件こなしており十分頑張っていた。（だから）今日はできたことを認めて自分をねぎらっておく。',
+        connectorNotes: [
+          '視点を戻す：ネガティブな感情に気づいた直後に（ただ）を置くと、冷静に事実へ戻れます。',
+          '区切りをつける：事実を確認したうえで（だから）とつなぐと、無理のないねぎらいになります。'
+        ]
+      },
+      {
+        key: 'win_reason_habit|なぜなら/そこで',
+        patternId: 17,
+        category: '実践',
+        title: '仕組み・習慣化',
+        lensTitle: '小さな成功 → 理由 → 仕組み化',
+        scene: '習慣・生活',
+        reframing: 'growth',
+        guide: '【うまくいったこと】、（なぜなら）【理由】からだ。（そこで）【仕組み化】。',
+        connectors: ['（なぜなら）', '（そこで）'],
+        r80WithConnectors: '机の上を片付けてから寝たら翌朝の動きが軽かった。（なぜなら）視界のノイズが減ってすぐ作業に入れたからだ。（そこで）寝る前の3分だけ机を整える習慣を取り入れる。',
+        connectorNotes: [
+          '再現の鍵を掴む：（なぜなら）で「なぜ良かったか」を言語化すると、次も再現しやすくなります。',
+          '仕組みへ落とす：気合ではなくルールや習慣にするときは（そこで）がぴったりです。'
+        ]
+      }
+    ];
+
+    const DEFAULT_FAVS = [1, 11, 21, 31, 51];
+    const MAX_FAVS = 5;
+    const BASE_CATEGORIES = ['すべて', '基本', '実践', '更新', '疑問', '意見', '省エネ'];
+
+    // localStorage キー
+    const KEY_LOGS = 'r80_complete_logs';
+    const KEY_CUSTOM_PATTERNS = 'r80_complete_custom_patterns';
+    const KEY_FAVS = 'r80_complete_favorites';
+    const KEY_PREVIEW_RECENT = 'r80_complete_recent_previews';
+
+    // アプリ状態
+    let selectedPatternId = null; // null = フリー入力
+    let customRefOverride = null; // 予習カードから「この型で話す」で渡されたガイド一時上書き
+    let historyFilter = 'すべて';
+    let historySearch = '';
+    let patternCategory = 'すべて';
+    let patternSearch = '';
+    let jsonTargetLogId = null;
+    let currentPreviewPayload = null;
+    let recognition = null;
+    let isListening = false;
+    let toastTimer = null;
+
+    // DOM参照ヘルパー
+    const el = (id) => document.getElementById(id);
+    const streakText = el('streakText');
+    const favChips = el('favChips');
+    const refBar = el('refBar');
+    const refTitle = el('refTitle');
+    const refSub = el('refSub');
+    const refGuide = el('refGuide');
+    const inputArea = el('inputArea');
+    const countStatus = el('countStatus');
+    const charCount = el('charCount');
+    const progressBar = el('progressBar');
+    const micBtn = el('micBtn');
+    const micLabel = el('micLabel');
+    const toast = el('toast');
+
+    const patternsModal = el('patternsModal');
+    const patternsBtn = el('patternsBtn');
+    const patternsCountText = el('patternsCountText');
+    const patternSearchInput = el('patternSearchInput');
+    const patternSearchClearBtn = el('patternSearchClearBtn');
+    const patternCategoryChips = el('patternCategoryChips');
+    const patternsList = el('patternsList');
+
+    const previewModal = el('previewModal');
+    const previewCardTitle = el('previewCardTitle');
+    const previewBadges = el('previewBadges');
+    const previewGuideBox = el('previewGuideBox');
+    const previewWithLabel = el('previewWithLabel');
+    const previewLenWith = el('previewLenWith');
+    const previewTextWith = el('previewTextWith');
+    const previewPlainLabel = el('previewPlainLabel');
+    const previewLenPlain = el('previewLenPlain');
+    const previewTextPlain = el('previewTextPlain');
+    const previewNotesList = el('previewNotesList');
+
+    const historyModal = el('historyModal');
+    const historyCountText = el('historyCountText');
+    const searchInput = el('searchInput');
+    const searchClearBtn = el('searchClearBtn');
+    const filterChips = el('filterChips');
+    const historyList = el('historyList');
+
+    const jsonModal = el('jsonModal');
+    const jsonTargetInfo = el('jsonTargetInfo');
+    const jsonInputArea = el('jsonInputArea');
+
+    // =========================================================
+    // 3. ユーティリティ関数
+    // =========================================================
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function highlightText(text, query) {
+      const safe = escapeHtml(text);
+      const q = (query || '').trim();
+      if (!q) return safe;
+      const re = new RegExp(`(${escapeRegExp(escapeHtml(q))})`, 'gi');
+      return safe.replace(re, '<mark class="search-hl">$1</mark>');
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        if (toast.textContent === msg) toast.textContent = '';
+      }, 2600);
+    }
+
+    // iframe制限下でも確実に動くクリップボードコピー
+    function copyText(text) {
+      return new Promise((resolve, reject) => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          ok ? resolve() : reject(new Error('copy failed'));
+        } catch (err) {
+          document.body.removeChild(ta);
+          reject(err);
+        }
+      });
+    }
+
+    function getDateKey(d = new Date()) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getTimeStr(d = new Date()) {
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function countChars(str) {
+      return String(str || '').replace(/\r?\n/g, '').length;
+    }
+
+    function stripConnectors(str) {
+      return String(str || '').replace(/（[^）]*）/g, '');
+    }
+
+    // =========================================================
+    // 4. 永続ストレージ操作
+    // =========================================================
+    function loadLogs() {
+      try {
+        const data = JSON.parse(localStorage.getItem(KEY_LOGS) || '[]');
+        return Array.isArray(data) ? data : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLogs(logs) {
+      try {
+        localStorage.setItem(KEY_LOGS, JSON.stringify(logs));
+      } catch {
+        showToast('保存容量がいっぱいです');
+      }
+      updateStats();
+    }
+
+    function loadCustomPatterns() {
+      try {
+        const data = JSON.parse(localStorage.getItem(KEY_CUSTOM_PATTERNS) || '[]');
+        return Array.isArray(data) ? data : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCustomPatterns(customs) {
+      try {
+        localStorage.setItem(KEY_CUSTOM_PATTERNS, JSON.stringify(customs));
+      } catch {
+        showToast('カスタム型の保存に失敗しました');
+      }
+      updateStats();
+    }
+
+    function getAllPatterns() {
+      return [...BUILTIN_PATTERNS, ...loadCustomPatterns()];
+    }
+
+    function getPatternById(id) {
+      if (id === null || id === undefined) return null;
+      return getAllPatterns().find(p => Number(p.id) === Number(id)) || null;
+    }
+
+    function loadFavs() {
+      try {
+        const data = JSON.parse(localStorage.getItem(KEY_FAVS) || 'null');
+        if (Array.isArray(data)) return data.slice(0, MAX_FAVS);
+      } catch {
+        // noop
+      }
+      return DEFAULT_FAVS.slice();
+    }
+
+    function saveFavs(favs) {
+      try {
+        localStorage.setItem(KEY_FAVS, JSON.stringify(favs.slice(0, MAX_FAVS)));
+      } catch {
+        showToast('お気に入りの保存に失敗しました');
+      }
+    }
+
+    function loadRecentPreviewKeys() {
+      try {
+        const data = JSON.parse(localStorage.getItem(KEY_PREVIEW_RECENT) || '[]');
+        return Array.isArray(data) ? data : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecentPreviewKeys(keys) {
+      try {
+        localStorage.setItem(KEY_PREVIEW_RECENT, JSON.stringify(keys.slice(-3)));
+      } catch {
+        // noop
+      }
+    }
+
+    // 継続日数（ストリーク）算出（今日0件なら昨日を起点に遡る）
+    function calcStreak(logs) {
+      const dates = new Set(logs.map(l => l.dateKey));
+      let streak = 0;
+      const d = new Date();
+      if (!dates.has(getDateKey(d))) d.setDate(d.getDate() - 1);
+      while (dates.has(getDateKey(d))) {
+        streak++;
+        d.setDate(d.getDate() - 1);
+      }
+      return streak;
+    }
+
+    function updateStats() {
+      const logs = loadLogs();
+      const totalPatterns = getAllPatterns().length;
+      streakText.textContent = `連続${calcStreak(logs)}日・計${logs.length}件`;
+      patternsBtn.textContent = `全${totalPatterns}型`;
+    }
+
+    // =========================================================
+    // 5. 2層型バー & 参照バー更新
+    // =========================================================
+    function renderFavChips() {
+      const allPatterns = getAllPatterns();
+      const favIds = loadFavs();
+      const favPatterns = favIds
+        .map(id => allPatterns.find(p => Number(p.id) === Number(id)))
+        .filter(Boolean);
+
+      favChips.innerHTML = '';
+
+      const freeBtn = document.createElement('button');
+      freeBtn.type = 'button';
+      freeBtn.className = `fav-chip${selectedPatternId === null ? ' active' : ''}`;
+      freeBtn.textContent = 'フリー';
+      freeBtn.addEventListener('click', () => selectPattern(null));
+      favChips.appendChild(freeBtn);
+
+      favPatterns.forEach(p => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `fav-chip${Number(selectedPatternId) === Number(p.id) ? ' active' : ''}`;
+        btn.textContent = p.title;
+        btn.addEventListener('click', () => selectPattern(p.id));
+        favChips.appendChild(btn);
+      });
+
+      if (selectedPatternId !== null && !favPatterns.some(p => Number(p.id) === Number(selectedPatternId))) {
+        const temp = getPatternById(selectedPatternId);
+        if (temp) {
+          const tBtn = document.createElement('button');
+          tBtn.type = 'button';
+          tBtn.className = 'fav-chip active';
+          tBtn.textContent = temp.title;
+          tBtn.addEventListener('click', openPatternsModal);
+          favChips.appendChild(tBtn);
+        }
+      }
+    }
+
+    function selectPattern(id, pulse = false, guideOverride = null) {
+      selectedPatternId = id;
+      customRefOverride = guideOverride;
+      const all = getAllPatterns();
+      const p = getPatternById(id);
+
+      if (!p) {
+        refTitle.textContent = 'フリー入力（未整理）';
+        refSub.textContent = '自由記述';
+        refGuide.textContent = '思ったことをそのまま話して保存。あとでAIに型判定を任せられます。';
+      } else {
+        refTitle.textContent = `${p.category} / ${p.title}`;
+        refSub.textContent = guideOverride
+          ? `予習ガイド（${p.id} / ${all.length}）`
+          : `${p.id} / ${all.length}${p.isCustom ? '（AI追加）' : ''}`;
+        refGuide.textContent = guideOverride || p.guide;
+      }
+
+      renderFavChips();
+      if (pulse) {
+        refBar.style.transform = 'scale(0.98)';
+        setTimeout(() => { refBar.style.transform = 'scale(1)'; }, 120);
+      }
+    }
+
+    // =========================================================
+    // 6. リアルタイム80字カウンター
+    // =========================================================
+    function updateCounter() {
+      const len = countChars(inputArea.value);
+      charCount.textContent = len;
+      progressBar.style.width = `${Math.min(100, Math.round((len / 80) * 100))}%`;
+
+      if (len === 0) {
+        countStatus.textContent = '目標：80字前後（70〜90字）';
+        countStatus.style.color = 'var(--text-sub)';
+        progressBar.style.background = 'var(--accent)';
+      } else if (len >= 70 && len <= 90) {
+        countStatus.textContent = 'ちょうど良いR80の長さです';
+        countStatus.style.color = 'var(--ok)';
+        progressBar.style.background = 'var(--ok)';
+      } else if (len > 90) {
+        countStatus.textContent = `あと ${len - 90} 字ほど削るとすっきりします`;
+        countStatus.style.color = 'var(--warn)';
+        progressBar.style.background = 'var(--warn)';
+      } else {
+        countStatus.textContent = `あと ${70 - len} 字ほど足すと目標に届きます`;
+        countStatus.style.color = 'var(--accent)';
+        progressBar.style.background = 'var(--accent)';
+      }
+    }
+
+    inputArea.addEventListener('input', updateCounter);
+
+    // =========================================================
+    // 7. 音声入力（Web Speech API ja-JP + OS標準フォールバック）
+    // =========================================================
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = 'ja-JP';
+      recognition.continuous = true;
+      recognition.interimResults = false;
+
+      recognition.onresult = (e) => {
+        let added = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          if (e.results[i].isFinal) added += e.results[i][0].transcript;
+        }
+        if (added) {
+          inputArea.value = (inputArea.value ? inputArea.value + ' ' : '') + added.trim();
+          updateCounter();
+        }
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        micLabel.textContent = '音声入力';
+        micBtn.classList.remove('recording');
+      };
+
+      recognition.onerror = () => {
+        isListening = false;
+        micLabel.textContent = '音声入力';
+        micBtn.classList.remove('recording');
+        inputArea.focus();
+        showToast('音声入力が停止しました。キーボードのマイクも使えます');
+      };
+    }
+
+    micBtn.addEventListener('click', () => {
+      if (!recognition) {
+        inputArea.focus();
+        showToast('キーボードのマイクを使って話してください');
+        return;
+      }
+      if (isListening) {
+        recognition.stop();
+      } else {
+        try {
+          recognition.start();
+          isListening = true;
+          micLabel.textContent = '停止する';
+          micBtn.classList.add('recording');
+          showToast('お話しください...');
+        } catch {
+          inputArea.focus();
+          showToast('開始できませんでした。キーボードのマイクも使えます');
+        }
+      }
+    });
+
+    // =========================================================
+    // 8. AIプロンプト生成 & メイン操作
+    // =========================================================
+    function buildAiPrompt(rawText) {
+      const patterns = getAllPatterns();
+      const list = patterns.map(p => `${p.id}. ${p.category} / ${p.title}：${p.guide}`).join('\n');
+      return [
+        'あなたはR80（80字前後の構造化メモ）の編集者です。',
+        '以下の【音声入力】を読み、次のいずれかを行ってください。',
+        '',
+        '1. 【既存の型】に当てはまるものがあれば1つ選ぶ。',
+        '2. しっくりこない場合は、新しい型を1つ作成する。',
+        '',
+        '出力は必ず以下のJSON形式だけにしてください（前後の説明文は不要です）。',
+        '{',
+        '  "isNew": false,',
+        '  "category": "カテゴリ名",',
+        '  "title": "短い題名",',
+        '  "guide": "「〇〇で、理由は〜」のような穴埋め形式",',
+        '  "r80": "70〜90字に整えた自然なR80の文章"',
+        '}',
+        '',
+        '【音声入力】',
+        rawText,
+        '',
+        '【既存の型】',
+        list
+      ].join('\n');
+    }
+
+    el('randomBtn').addEventListener('click', () => {
+      const patterns = getAllPatterns();
+      const others = patterns.filter(p => Number(p.id) !== Number(selectedPatternId));
+      const pick = others[Math.floor(Math.random() * others.length)] || patterns[0];
+      if (!pick) return;
+      selectPattern(pick.id, true);
+      showToast(`ランダム：「${pick.category} / ${pick.title}」`);
+    });
+
+    el('copyPromptBtn').addEventListener('click', async () => {
+      const text = inputArea.value.trim();
+      if (!text) {
+        showToast('コピーする内容がありません');
+        return;
+      }
+      try {
+        await copyText(buildAiPrompt(text));
+        showToast('AI用プロンプトをコピーしました');
+      } catch {
+        showToast('コピーできませんでした');
+      }
+    });
+
+    el('saveBtn').addEventListener('click', () => {
+      const text = inputArea.value.trim();
+      if (!text) {
+        showToast('内容を入力してください');
+        return;
+      }
+      const p = getPatternById(selectedPatternId);
+      const now = new Date();
+      const logs = loadLogs();
+      const isOrganized = Boolean(p);
+      logs.unshift({
+        id: Date.now(),
+        dateKey: getDateKey(now),
+        time: getTimeStr(now),
+        isOrganized,
+        patternId: p ? p.id : null,
+        category: p ? p.category : '未整理',
+        title: p ? p.title : 'フリー入力',
+        guide: customRefOverride || (p ? p.guide : ''),
+        tags: p ? [`#${p.category}`, `#${p.title}`] : ['#未整理'],
+        rawText: text,
+        r80Text: isOrganized ? text : '',
+        length: countChars(text)
+      });
+      saveLogs(logs);
+      inputArea.value = '';
+      updateCounter();
+      showToast(p ? `「${p.category} / ${p.title}」で保存しました` : '未整理として保存しました');
+    });
+
+    el('clearBtn').addEventListener('click', () => {
+      inputArea.value = '';
+      updateCounter();
+      showToast('入力をクリアしました');
+    });
+
+    // =========================================================
+    // 9. 全60型選択モーダル
+    // =========================================================
+    function renderPatternCategories() {
+      const patterns = getAllPatterns();
+      const customCats = Array.from(new Set(patterns.map(p => p.category))).filter(c => !BASE_CATEGORIES.includes(c));
+      const cats = [...BASE_CATEGORIES, ...customCats];
+      if (!cats.includes(patternCategory)) patternCategory = 'すべて';
+
+      patternCategoryChips.innerHTML = '';
+      cats.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `chip${patternCategory === cat ? ' active' : ''}`;
+        btn.textContent = cat;
+        btn.addEventListener('click', () => {
+          patternCategory = cat;
+          renderPatternsModal();
+        });
+        patternCategoryChips.appendChild(btn);
+      });
+    }
+
+    function toggleFav(id) {
+      const favs = loadFavs();
+      const idx = favs.findIndex(f => Number(f) === Number(id));
+      if (idx !== -1) {
+        favs.splice(idx, 1);
+        saveFavs(favs);
+        showToast('お気に入りから外しました');
+      } else {
+        if (favs.length >= MAX_FAVS) {
+          showToast('お気に入りは最大5件までです');
+          return;
+        }
+        favs.push(Number(id));
+        saveFavs(favs);
+        showToast('お気に入りに追加しました');
+      }
+      renderFavChips();
+      renderPatternsModal();
+    }
+
+    function renderPatternsModal() {
+      const patterns = getAllPatterns();
+      const favs = loadFavs();
+      renderPatternCategories();
+
+      const q = patternSearch.trim().toLowerCase();
+      patternSearchClearBtn.classList.toggle('visible', patternSearch.length > 0);
+
+      const filtered = patterns.filter(p => {
+        if (patternCategory !== 'すべて' && p.category !== patternCategory) return false;
+        if (q && !`${p.category} ${p.title} ${p.guide}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      patternsCountText.textContent = `お気に入り ${favs.length} / ${MAX_FAVS}（表示 ${filtered.length} / 全${patterns.length}型）`;
+      patternsList.innerHTML = '';
+
+      if (filtered.length === 0) {
+        patternsList.innerHTML = '<div class="empty-state">一致する型がありません。</div>';
+        return;
+      }
+
+      filtered.forEach(p => {
+        const isFav = favs.some(f => Number(f) === Number(p.id));
+        const isSel = Number(selectedPatternId) === Number(p.id);
+        const item = document.createElement('div');
+        item.className = `pattern-item${isSel ? ' selected' : ''}`;
+        const badge = p.isCustom ? '<span class="badge done" style="font-size:9px;">AI追加</span>' : '';
+
+        item.innerHTML = `
+          <div class="pattern-select" role="button" tabindex="0">
+            <div class="pattern-head">
+              <span>${p.id}. ${highlightText(`${p.category} / ${p.title}`, patternSearch)}</span>
+              ${badge}
+            </div>
+            <p class="pattern-guide">${highlightText(p.guide, patternSearch)}</p>
+          </div>
+          <button type="button" class="star-btn${isFav ? ' is-fav' : ''}" aria-label="お気に入り切替">${isFav ? '★' : '☆'}</button>
+        `;
+
+        item.querySelector('.pattern-select').addEventListener('click', () => {
+          selectPattern(p.id, true);
+          patternsModal.classList.remove('open');
+          showToast(`「${p.category} / ${p.title}」を選択しました`);
+        });
+
+        item.querySelector('.star-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleFav(p.id);
+        });
+
+        patternsList.appendChild(item);
+      });
+    }
+
+    function openPatternsModal() {
+      renderPatternsModal();
+      patternsModal.classList.add('open');
+    }
+
+    patternsBtn.addEventListener('click', openPatternsModal);
+    el('closePatternsBtn').addEventListener('click', () => patternsModal.classList.remove('open'));
+    patternsModal.addEventListener('click', (e) => { if (e.target === patternsModal) patternsModal.classList.remove('open'); });
+    patternSearchInput.addEventListener('input', (e) => { patternSearch = e.target.value; renderPatternsModal(); });
+    patternSearchClearBtn.addEventListener('click', () => { patternSearch = ''; patternSearchInput.value = ''; renderPatternsModal(); });
+
+    // =========================================================
+    // 10. 予習カード・リフレーミング支援モーダル（新仕様）
+    //     文頭括弧なし・2段文字数表示・使い分けメモ・直近3回重複回避
+    // =========================================================
+    function buildPreviewPayloadFromCard(card) {
+      const r80Plain = stripConnectors(card.r80WithConnectors);
+      const lengthPlain = countChars(r80Plain);
+      const lengthWithConnectors = countChars(card.r80WithConnectors);
+
+      return {
+        isNew: false,
+        category: card.category,
+        title: card.title,
+        guide: card.guide,
+        r80: r80Plain,
+        preview: {
+          patternId: card.patternId,
+          lensTitle: card.lensTitle,
+          scene: card.scene,
+          reframing: card.reframing,
+          connectors: card.connectors,
+          r80WithConnectors: card.r80WithConnectors,
+          lengthPlain,
+          lengthWithConnectors,
+          connectorNotes: card.connectorNotes
+        }
+      };
+    }
+
+    function pickNextPreviewCard(preferFirstIfEmpty = false) {
+      const recent = loadRecentPreviewKeys();
+      let picked;
+
+      if (preferFirstIfEmpty && recent.length === 0) {
+        picked = PREVIEW_CARDS[0];
+      } else {
+        let candidates = PREVIEW_CARDS.filter(c => !recent.includes(c.key));
+        if (candidates.length === 0) {
+          candidates = PREVIEW_CARDS.filter(c => c.key !== recent[recent.length - 1]);
+        }
+        picked = candidates[Math.floor(Math.random() * candidates.length)] || PREVIEW_CARDS[0];
+      }
+
+      recent.push(picked.key);
+      saveRecentPreviewKeys(recent);
+      currentPreviewPayload = buildPreviewPayloadFromCard(picked);
+      renderPreviewModal();
+    }
+
+    function renderPreviewModal() {
+      if (!currentPreviewPayload) return;
+      const p = currentPreviewPayload;
+      const pv = p.preview;
+
+      previewCardTitle.textContent = `【今日のR80予習｜${pv.lensTitle}】`;
+
+      previewBadges.innerHTML = `
+        <span class="badge accent">${escapeHtml(p.category)} / ${escapeHtml(p.title)}</span>
+        <span class="badge done">${escapeHtml(REFRAME_LABELS[pv.reframing] || pv.reframing)}</span>
+      `;
+
+      previewGuideBox.textContent = `ガイド：${p.guide}`;
+
+      // 1段目：つなぎ言葉付き（70〜90字適正）
+      previewWithLabel.textContent = `つなぎ言葉付き（${pv.scene}）`;
+      const isWithOk = pv.lengthWithConnectors >= 70 && pv.lengthWithConnectors <= 90;
+      previewLenWith.textContent = `${pv.lengthWithConnectors}字（70〜90字適正）`;
+      previewLenWith.className = `badge ${isWithOk ? 'done' : 'pending'}`;
+      previewTextWith.innerHTML = escapeHtml(pv.r80WithConnectors).replace(
+        /(（[^）]*）)/g,
+        '<span class="connector-hl">$1</span>'
+      );
+
+      // 2段目：本文のみ（目安60〜85字）
+      previewPlainLabel.textContent = `本文のみ（${pv.scene}）`;
+      const isPlainOk = pv.lengthPlain >= 60 && pv.lengthPlain <= 85;
+      previewLenPlain.textContent = `${pv.lengthPlain}字（目安60〜85字）`;
+      previewLenPlain.className = `badge ${isPlainOk ? 'done' : 'pending'}`;
+      previewTextPlain.textContent = p.r80;
+
+      // つなぎ言葉の使い分けメモ
+      previewNotesList.innerHTML = (pv.connectorNotes || [])
+        .map(note => `<li>${escapeHtml(note)}</li>`)
+        .join('');
+    }
+
+    function buildExternalPreviewPrompt() {
+      return [
+        'あなたはR80（80字前後の構造化メモ）の予習カード作成アシスタントです。',
+        '以下の条件を満たす予習カードを1件生成し、JSON形式のみで出力してください。',
+        '',
+        '【条件】',
+        '- 文の書き出し（文頭）には括弧付きのつなぎ言葉を絶対に置かないこと。つなぎ言葉（なぜなら）（だから）（そこで）（というのも）等は文と文の境目だけに配置する。',
+        '- 曜日や順番による固定ローテーションは禁止し、ランダムに思考の切り口（lensTitle）とつなぎ言葉（connectors）を1組選ぶ。',
+        '- 失敗・迷い・疲労などのマイナス要素は否定で終えず、discovery（気づき・確認）／growth（伸びしろ・予防）／care（いたわり・調整）のいずれかへ現実的にリフレーミングする。',
+        '- r80WithConnectors は 70〜90字、括弧付きつなぎ言葉を除いた本文（r80）は 60〜85字 に収める。',
+        '- connectorNotes に、選んだつなぎ言葉の使い分けメモを2点簡潔に記載する。',
+        '',
+        '【出力JSON形式（Section 4.4 準拠）】',
+        '{',
+        '  "isNew": false,',
+        '  "category": "実践",',
+        '  "title": "明日の一歩",',
+        '  "guide": "【事実】、（なぜなら）【理由】からだ。（だから）【次の一手】。",',
+        '  "r80": "60〜85字の本文（（）なし）",',
+        '  "preview": {',
+        '    "lensTitle": "事実 → 理由 → 次の一手",',
+        '    "scene": "日常・学習",',
+        '    "reframing": "discovery",',
+        '    "connectors": ["（なぜなら）", "（だから）"],',
+        '    "r80WithConnectors": "70〜90字のつなぎ言葉付き本文",',
+        '    "lengthPlain": 65,',
+        '    "lengthWithConnectors": 76,',
+        '    "connectorNotes": [',
+        '      "理由をつなぐ：（なぜなら）（文末は「〜からだ」とセットにすると整います）",',
+        '      "行動へつなぐ：理由を受けて自然に決めたことなら（だから）、対策や工夫を打つなら（そこで）がしっくりきます。"',
+        '    ]',
+        '  }',
+        '}'
+      ].join('\n');
+    }
+
+    el('previewBtn').addEventListener('click', () => {
+      if (!currentPreviewPayload) pickNextPreviewCard(true);
+      else renderPreviewModal();
+      previewModal.classList.add('open');
+    });
+    el('closePreviewBtn').addEventListener('click', () => previewModal.classList.remove('open'));
+    previewModal.addEventListener('click', (e) => { if (e.target === previewModal) previewModal.classList.remove('open'); });
+    el('nextPreviewBtn').addEventListener('click', () => pickNextPreviewCard(false));
+
+    el('usePreviewPatternBtn').addEventListener('click', () => {
+      if (!currentPreviewPayload) return;
+      const pid = currentPreviewPayload.preview.patternId;
+      selectPattern(pid, true, currentPreviewPayload.guide);
+      previewModal.classList.remove('open');
+      showToast(`予習ガイド「${currentPreviewPayload.preview.lensTitle}」をセットしました`);
+    });
+
+    el('copyPreviewJsonBtn').addEventListener('click', async () => {
+      if (!currentPreviewPayload) return;
+      try {
+        await copyText(JSON.stringify(currentPreviewPayload, null, 2));
+        showToast('予習JSON（Section 4.4形式）をコピーしました');
+      } catch {
+        showToast('コピーできませんでした');
+      }
+    });
+
+    el('copyPreviewPromptBtn').addEventListener('click', async () => {
+      try {
+        await copyText(buildExternalPreviewPrompt());
+        showToast('外部AI用予習プロンプトをコピーしました');
+      } catch {
+        showToast('コピーできませんでした');
+      }
+    });
+
+    // =========================================================
+    // 11. 履歴・振り返りモーダル（検索・ハイライト・日付グループ・MD/JSON）
+    // =========================================================
+    function getFilteredLogs() {
+      const q = historySearch.trim().toLowerCase();
+      return loadLogs().filter(item => {
+        if (historyFilter === '未整理' && item.isOrganized) return false;
+        if (historyFilter === '整理済み' && !item.isOrganized) return false;
+        if (!['すべて', '未整理', '整理済み'].includes(historyFilter)) {
+          const tags = Array.isArray(item.tags) ? item.tags : [];
+          if (!tags.includes(historyFilter)) return false;
+        }
+        if (q) {
+          const tagsStr = Array.isArray(item.tags) ? item.tags.join(' ') : '';
+          const hay = `${item.rawText || ''} ${item.r80Text || ''} ${item.category || ''} ${item.title || ''} ${tagsStr}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderFilterChips() {
+      const logs = loadLogs();
+      const dynamicTags = Array.from(new Set(logs.flatMap(l => Array.isArray(l.tags) ? l.tags : [])));
+      const options = ['すべて', '未整理', '整理済み', ...dynamicTags];
+      if (!options.includes(historyFilter)) historyFilter = 'すべて';
+
+      filterChips.innerHTML = '';
+      options.forEach(name => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `chip${historyFilter === name ? ' active' : ''}`;
+        btn.textContent = name;
+        btn.addEventListener('click', () => {
+          historyFilter = name;
+          renderHistory();
+        });
+        filterChips.appendChild(btn);
+      });
+    }
+
+    function renderHistory() {
+      const all = loadLogs();
+      renderFilterChips();
+      const filtered = getFilteredLogs();
+      historyCountText.textContent = `${filtered.length}件を表示中（全${all.length}件）`;
+      searchClearBtn.classList.toggle('visible', historySearch.length > 0);
+      historyList.innerHTML = '';
+
+      if (filtered.length === 0) {
+        const msg = all.length === 0
+          ? 'まだ記録がありません。最初のフリー入力を保存しましょう。'
+          : '条件に一致する記録が見つかりません。';
+        historyList.innerHTML = `<div class="empty-state">${msg}</div>`;
+        return;
+      }
+
+      const groups = new Map();
+      filtered.forEach(item => {
+        const key = item.dateKey || '日付不明';
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(item);
+      });
+
+      groups.forEach((items, dateKey) => {
+        const header = document.createElement('div');
+        header.className = 'date-header';
+        header.innerHTML = `<span class="date-label">${escapeHtml(dateKey)}（${items.length}件）</span>`;
+        historyList.appendChild(header);
+
+        items.forEach(item => {
+          const card = document.createElement('article');
+          card.className = 'log-card';
+          const statusBadge = item.isOrganized
+            ? '<span class="badge done">整理済み</span>'
+            : '<span class="badge pending">未整理</span>';
+          const tags = Array.isArray(item.tags) ? item.tags : [];
+          const tagsHtml = tags.map(t => `<span class="tag-pill">${highlightText(t, historySearch)}</span>`).join('');
+
+          let bodyHtml = '';
+          if (item.isOrganized && item.r80Text) {
+            bodyHtml = `
+              <div class="r80-box">
+                <div class="log-label">R80完成文（${countChars(item.r80Text)}字）</div>
+                <p class="log-text">${highlightText(item.r80Text, historySearch)}</p>
+              </div>
+              <details class="raw-details">
+                <summary>元の音声・生テキストを表示（${countChars(item.rawText)}字）</summary>
+                <p class="log-text" style="margin-top:4px;">${highlightText(item.rawText, historySearch)}</p>
+              </details>
+            `;
+          } else {
+            bodyHtml = `
+              <div>
+                <div class="log-label">音声・フリー入力（${countChars(item.rawText)}字）</div>
+                <p class="log-text">${highlightText(item.rawText, historySearch)}</p>
+              </div>
+            `;
+          }
+
+          card.innerHTML = `
+            <div class="log-meta">
+              <div style="display:flex; align-items:center; gap:5px; min-width:0;">
+                ${statusBadge}
+                <span style="font-weight:700; color:var(--text-main); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${highlightText(`${item.category} / ${item.title}`, historySearch)}</span>
+              </div>
+              <span style="flex-shrink:0;">${escapeHtml(item.time)}（${item.length || countChars(item.r80Text || item.rawText)}字）</span>
+            </div>
+            <div class="tag-list">${tagsHtml}</div>
+            ${bodyHtml}
+            <div class="card-actions">
+              <button type="button" class="mini-btn accent" data-act="copy">AI用コピー</button>
+              <button type="button" class="mini-btn" data-act="json">JSON取込</button>
+              <button type="button" class="mini-btn danger" data-act="del">削除</button>
+            </div>
+          `;
+
+          card.querySelector('[data-act="copy"]').addEventListener('click', async () => {
+            try {
+              await copyText(buildAiPrompt(item.rawText));
+              showToast('AI用プロンプトをコピーしました');
+            } catch {
+              showToast('コピーできませんでした');
+            }
+          });
+
+          card.querySelector('[data-act="json"]').addEventListener('click', () => openJsonModal(item));
+
+          card.querySelector('[data-act="del"]').addEventListener('click', () => {
+            saveLogs(loadLogs().filter(l => l.id !== item.id));
+            renderHistory();
+            showToast('記録を削除しました');
+          });
+
+          historyList.appendChild(card);
+        });
+      });
+    }
+
+    el('historyBtn').addEventListener('click', () => { renderHistory(); historyModal.classList.add('open'); });
+    el('closeHistoryBtn').addEventListener('click', () => historyModal.classList.remove('open'));
+    historyModal.addEventListener('click', (e) => { if (e.target === historyModal) historyModal.classList.remove('open'); });
+    searchInput.addEventListener('input', (e) => { historySearch = e.target.value; renderHistory(); });
+    searchClearBtn.addEventListener('click', () => { historySearch = ''; searchInput.value = ''; renderHistory(); });
+
+    el('exportMdBtn').addEventListener('click', async () => {
+      const filtered = getFilteredLogs();
+      if (filtered.length === 0) {
+        showToast('コピーする記録がありません');
+        return;
+      }
+      const md = filtered.map(item => {
+        const tagStr = (Array.isArray(item.tags) ? item.tags : []).join(' ');
+        const lines = [`- **${item.dateKey} ${item.time} [${item.category} / ${item.title}]** ${tagStr}`];
+        if (item.r80Text) lines.push(`  - R80（${countChars(item.r80Text)}字）：${item.r80Text}`);
+        if (item.rawText && item.rawText !== item.r80Text) lines.push(`  - 生入力：${item.rawText}`);
+        else if (!item.r80Text) lines.push(`  - 生入力：${item.rawText}`);
+        return lines.join('\n');
+      }).join('\n\n');
+      try {
+        await copyText(md);
+        showToast(`表示中の${filtered.length}件をMDコピーしました`);
+      } catch {
+        showToast('コピーできませんでした');
+      }
+    });
+
+    // バックアップJSON保存・復元
+    el('backupJsonBtn').addEventListener('click', () => {
+      const payload = {
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        favorites: loadFavs(),
+        customPatterns: loadCustomPatterns(),
+        logs: loadLogs()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `r80-backup-${getDateKey()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('バックアップJSONを保存しました');
+    });
+
+    const restoreFileInput = el('restoreFileInput');
+    el('restoreJsonBtn').addEventListener('click', () => restoreFileInput.click());
+    restoreFileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || '{}'));
+          if (!Array.isArray(data.logs)) throw new Error('invalid logs');
+          saveLogs(data.logs);
+          if (Array.isArray(data.customPatterns)) saveCustomPatterns(data.customPatterns);
+          if (Array.isArray(data.favorites)) saveFavs(data.favorites);
+          renderFavChips();
+          renderHistory();
+          showToast('バックアップJSONを復元しました');
+        } catch {
+          showToast('JSONの形式が正しくありません');
+        }
+        restoreFileInput.value = '';
+      };
+      reader.readAsText(file);
+    });
+
+    // =========================================================
+    // 12. JSON取込モーダル（Section 5.2 & 4.4 後方互換）
+    // =========================================================
+    function openJsonModal(log = null) {
+      jsonTargetLogId = log ? log.id : null;
+      jsonTargetInfo.textContent = log
+        ? `対象：${log.dateKey} ${log.time} の記録を更新`
+        : '新規記録として保存（予習カードJSONもそのまま取込可）';
+      jsonInputArea.value = '';
+      jsonModal.classList.add('open');
+      setTimeout(() => jsonInputArea.focus(), 60);
+    }
+
+    function closeJsonModal() {
+      jsonModal.classList.remove('open');
+      jsonTargetLogId = null;
+    }
+
+    el('openGlobalJsonBtn').addEventListener('click', () => openJsonModal(null));
+    el('closeJsonBtn').addEventListener('click', closeJsonModal);
+    el('cancelJsonBtn').addEventListener('click', closeJsonModal);
+    jsonModal.addEventListener('click', (e) => { if (e.target === jsonModal) closeJsonModal(); });
+
+    el('applyJsonBtn').addEventListener('click', () => {
+      const raw = jsonInputArea.value.trim();
+      if (!raw) {
+        showToast('JSONを貼り付けてください');
+        return;
+      }
+
+      const firstBrace = raw.indexOf('{');
+      const lastBrace = raw.lastIndexOf('}');
+      if (firstBrace === -1 || lastBrace === -1 || lastBrace <= firstBrace) {
+        showToast('JSONオブジェクトが見つかりません');
+        return;
+      }
+
+      let parsed;
+      try {
+        parsed = JSON.parse(raw.slice(firstBrace, lastBrace + 1));
+      } catch {
+        showToast('JSONのパースに失敗しました');
+        return;
+      }
+
+      if (typeof parsed.category !== 'string' || !parsed.category.trim() ||
+          typeof parsed.title !== 'string' || !parsed.title.trim() ||
+          typeof parsed.r80 !== 'string' || !parsed.r80.trim()) {
+        showToast('必須項目（category / title / r80）が不足しています');
+        return;
+      }
+
+      const category = parsed.category.trim();
+      const title = parsed.title.trim();
+      const guide = typeof parsed.guide === 'string' ? parsed.guide.trim() : '';
+      const r80 = parsed.r80.trim();
+      const isNew = parsed.isNew === true;
+
+      const allPatterns = getAllPatterns();
+      let matched = allPatterns.find(p => p.category === category && p.title === title);
+      let addedNew = false;
+
+      if (isNew || !matched) {
+        const maxId = allPatterns.reduce((max, p) => Math.max(max, Number(p.id) || 0), 60);
+        const newPattern = {
+          id: maxId + 1,
+          category,
+          title,
+          guide: guide || '「（AIが追加した型）」',
+          isCustom: true
+        };
+        const customs = loadCustomPatterns();
+        customs.push(newPattern);
+        saveCustomPatterns(customs);
+        matched = newPattern;
+        addedNew = true;
+      }
+
+      const logs = loadLogs();
+      const tags = [`#${matched.category}`, `#${matched.title}`];
+
+      if (jsonTargetLogId !== null) {
+        const idx = logs.findIndex(l => l.id === jsonTargetLogId);
+        if (idx !== -1) {
+          logs[idx].isOrganized = true;
+          logs[idx].patternId = matched.id;
+          logs[idx].category = matched.category;
+          logs[idx].title = matched.title;
+          logs[idx].guide = matched.guide;
+          logs[idx].tags = tags;
+          logs[idx].r80Text = r80;
+          logs[idx].length = countChars(r80);
+          if (parsed.preview && typeof parsed.preview === 'object') {
+            logs[idx].preview = parsed.preview;
+          }
+          saveLogs(logs);
+        }
+      } else {
+        const now = new Date();
+        const newLog = {
+          id: Date.now(),
+          dateKey: getDateKey(now),
+          time: getTimeStr(now),
+          isOrganized: true,
+          patternId: matched.id,
+          category: matched.category,
+          title: matched.title,
+          guide: matched.guide,
+          tags,
+          rawText: r80,
+          r80Text: r80,
+          length: countChars(r80)
+        };
+        if (parsed.preview && typeof parsed.preview === 'object') {
+          newLog.preview = parsed.preview;
+        }
+        logs.unshift(newLog);
+        saveLogs(logs);
+      }
+
+      closeJsonModal();
+      renderFavChips();
+      renderHistory();
+      showToast(addedNew
+        ? `新規型「${matched.category} / ${matched.title}」(ID:${matched.id})を追加して反映しました`
+        : `「${matched.category} / ${matched.title}」を反映しました`
+      );
+    });
+
+    // =========================================================
+    // 13. 初期化（起動時はフリー入力モード）
+    // =========================================================
+    selectPattern(null);
+    updateCounter();
+    updateStats();
+  </script>
+</body>
+</html>

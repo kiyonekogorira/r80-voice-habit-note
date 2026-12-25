@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --r80-bg: #F4F1EA;
+    --r80-card: #FAF8F5;
+    --r80-input: #FFFFFF;
+    --r80-text: #2C2A29;
+    --r80-sub: #6B6560;
+    --r80-accent: #3D5A58;
+    --r80-accent-soft: #E3ECEB;
+    --r80-border: #DFDAD2;
+    --r80-optimal: #2E7D5B;
+    --r80-over: #B86B27;
+    --r80-recording: #B84A39;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    background-color: var(--r80-bg);
+    color: var(--r80-text);
+    font-family: "Zen Kaku Gothic New", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html.r80-large-text {
+    font-size: 118%;
+  }
+}
+
+.font-mono-num {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes refBarPulse {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(0.975);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes rouletteTick {
+  0% {
+    transform: translateY(-105%);
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes rouletteSettle {
+  0% {
+    transform: translateY(-115%);
+    opacity: 0.4;
+  }
+  66% {
+    transform: translateY(5px);
+    opacity: 1;
+  }
+  84% {
+    transform: translateY(-1.5px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-ref-pick {
+  animation: refBarPulse 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-roulette-tick {
+  animation: rouletteTick 95ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.animate-roulette-settle {
+  animation: rouletteSettle 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ref-pick,
+  .animate-roulette-tick,
+  .animate-roulette-settle {
+    animation: none;
+  }
+}
