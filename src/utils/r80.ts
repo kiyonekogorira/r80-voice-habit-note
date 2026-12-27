@@ -22,8 +22,11 @@ const STORAGE_KEYS = {
   SETTINGS: 'r80_voice_habit_settings_v1',
 } as const;
 
+// GitHub Pages 等の静的ホスティングビルド時は初期状態で AI 判定を OFF にする
+const IS_STATIC_HOSTING = import.meta.env?.VITE_STATIC_HOSTING === 'true';
+
 export const DEFAULT_SETTINGS: AppSettings = {
-  aiDecisionEnabled: true,
+  aiDecisionEnabled: !IS_STATIC_HOSTING,
   largeText: false,
   textScale: 'normal',
   simpleMode: false,

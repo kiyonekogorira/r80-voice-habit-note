@@ -60,3 +60,17 @@ npm run dev
 - [オフライン連携・R80体験強化 実装計画](./docs/offline-enhancement-plan.md)
 - [AI Studio チャット記録（全14ターン）](./docs/aistudio-chat-history.md)
 - [作業ログ（2026-12-25）](./docs/work-log-2026-12-25.md)
+
+## GitHub Pages 公開手順（リポジトリ名: `r80-voice-habit-note`）
+
+静的サイトホスティングのため、**`GEMINI_API_KEY` は不要（漏洩リスクゼロ）** です。アプリ内 `AI判定・採点` は初期状態で OFF になり、音声入力・60の型・予習120枚・履歴・`AI用コピー`・JSON取込・PWAホーム画面追加がそのまま動作します。
+
+1. GitHub で新規リポジトリ **`r80-voice-habit-note`** を作成する。
+2. ローカルから `main` ブランチをプッシュする:
+   ```bash
+   git remote add origin https://github.com/<あなたのGitHubユーザー名>/r80-voice-habit-note.git
+   git push -u origin main
+   ```
+3. GitHub リポジトリの **Settings → Pages → Build and deployment → Source** を **GitHub Actions** に切り替える。
+4. Actions タブの **Deploy to GitHub Pages** が完了すると、`https://<あなたのGitHubユーザー名>.github.io/r80-voice-habit-note/` で公開されます。
+5. スマホで URL を開き、iPhone（Safari）は「共有 → ホーム画面に追加」、Android（Chrome）は「ホーム画面に追加」でアプリとして使えます。
