@@ -11,6 +11,7 @@ import {
   Mic,
   Pencil,
   Settings,
+  Share2,
   Shuffle,
   Sparkles,
   Square,
@@ -48,6 +49,9 @@ const RestoreConfirmModal = lazy(() =>
 );
 const SettingsModal = lazy(() =>
   import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal })),
+);
+const ShareModal = lazy(() =>
+  import('./components/ShareModal').then((m) => ({ default: m.ShareModal })),
 );
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { useSpeechInput } from './hooks/useSpeechInput';
@@ -132,6 +136,7 @@ export default function App() {
   const [historyInitialFilter, setHistoryInitialFilter] = useState<string>('すべて');
   const [showOfflineRecoveryAction, setShowOfflineRecoveryAction] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isShareOpen, setIsShareOpen] = useState(false);
   const [isHelpGuideOpen, setIsHelpGuideOpen] = useState(false);
   const [editingLog, setEditingLog] = useState<R80Log | null>(null);
   const [pendingRestore, setPendingRestore] = useState<PendingRestoreData | null>(null);
@@ -1123,6 +1128,20 @@ export default function App() {
 
               <HoverTooltip
                 placement="bottom"
+                content="QRコードやURLコピーでスマホや家族にこのアプリを共有します"
+              >
+                <button
+                  type="button"
+                  onClick={() => setIsShareOpen(true)}
+                  aria-label="アプリを共有"
+                  className="inline-flex items-center justify-center min-w-[34px] sm:min-w-[40px] min-h-[38px] sm:min-h-[40px] bg-[#FAF8F5] text-[#6B6560] border border-[#DFDAD2] hover:bg-[#E3ECEB] hover:text-[#2C2A29] rounded-xl transition-colors shrink-0"
+                >
+                  <Share2 className="w-4 h-4" />
+                </button>
+              </HoverTooltip>
+
+              <HoverTooltip
+                placement="bottom"
                 content="文字サイズ・やさしい言葉表示・ホーム画面追加・使い方ガイドを開きます"
               >
                 <button
@@ -1917,6 +1936,15 @@ export default function App() {
         isOpen={isHelpGuideOpen}
         onClose={() => setIsHelpGuideOpen(false)}
         onShowToast={showToast}
+      />
+
+      {/* QR SHARE MODAL */}
+      <ShareModal
+        isOpen={isShareOpen}
+        onClose={() => setIsShareOpen(false)}
+        title="R80 音声習慣化ノート"
+        shareText="音声入力と60の思考の型で毎日のR80（80字構造化メモ）を習慣化するローカルファースト記録ノート"
+        theme="washi"
       />
       </Suspense>
     </div>
