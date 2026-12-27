@@ -11,6 +11,7 @@ import {
   Loader2,
   Mic,
   Pencil,
+  RefreshCw,
   Settings,
   Share2,
   Shuffle,
@@ -22,6 +23,10 @@ import {
 } from 'lucide-react';
 import { BUILTIN_PATTERNS } from './data/patterns';
 import { BUILTIN_PREVIEW_CARDS } from './data/previewCards';
+import {
+  type ConnectorChipItem,
+  pickDirectionalConnectorChips,
+} from './data/r80Connectors';
 import { DecisionPanel } from './components/DecisionPanel';
 import { HoverTooltip } from './components/HoverTooltip';
 import { PWAInstallButton } from './components/PWAInstallButton';
@@ -139,6 +144,9 @@ export default function App() {
   const [historyInitialFilter, setHistoryInitialFilter] = useState<string>('すべて');
   const [showOfflineRecoveryAction, setShowOfflineRecoveryAction] = useState(false);
   const [showAiLaunchAction, setShowAiLaunchAction] = useState(false);
+  const [connectorChips, setConnectorChips] = useState<ConnectorChipItem[]>(() =>
+    pickDirectionalConnectorChips(null, 3),
+  );
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [isHelpGuideOpen, setIsHelpGuideOpen] = useState(false);
@@ -322,6 +330,40 @@ export default function App() {
   const selectedPattern = useMemo(
     () => allPatterns.find((p) => p.id === selectedPatternId) ?? null,
     [allPatterns, selectedPatternId],
+  );
+
+  // 型カテゴリ変更時に、論理の向きが被らない3つの接続詞チップを更新
+  useEffect(() => {
+    setConnectorChips(
+      pickDirectionalConnectorChips(selectedPattern?.category ?? null, 3),
+    );
+  }, [selectedPattern?.category]);
+
+  const handleRefreshConnectorChips = useCallback(() => {
+    setConnectorChips((prev) =>
+      pickDirectionalConnectorChips(
+        selectedPattern?.category ?? null,
+        3,
+        prev.map((c) => c.word),
+      ),
+    );
+  }, [selectedPattern?.category]);
+
+  const handleInsertConnector = useCallback(
+    (word: string) => {
+      const insertToken = `${word}、`;
+      setText((prev) => {
+        const trimmedEnd = prev.trimEnd();
+        if (!trimmedEnd) return insertToken;
+        if (/[。！？!?]$/.test(trimmedEnd)) {
+          return `${trimmedEnd}${insertToken}`;
+        }
+        return `${trimmedEnd}。${insertToken}`;
+      });
+      textareaRef.current?.focus();
+      showToast(`「${insertToken}」を挿入しました（続けて2文目を入力できます）`);
+    },
+    [showToast],
   );
 
   const favoritePatterns = useMemo(() => {
@@ -1307,6 +1349,51 @@ export default function App() {
                   </div>
                 )}
               </div>
+            </div>
+
+            {/* Directional Connector Chips (1-tap insert into 2nd sentence) */}
+            <div
+              className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 bg-[#FAF8F5]/90 border-b border-[#DFDAD2]/80 overflow-x-auto no-scrollbar"
+              role="group"
+              aria-label="2文目の接続詞ヒント（タップで挿入）"
+            >
+              <span className="text-xs font-medium text-[#6B6560] whitespace-nowrap shrink-0">
+                2文目:
+              </span>
+              {connectorChips.map((chip) => (
+                <HoverTooltip
+                  key={chip.word}
+                  placement="bottom"
+                  className="inline-flex shrink-0"
+                  content={`${chip.shortLabel}：${chip.description}（タップで挿入）`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleInsertConnector(chip.word)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs bg-[#FFFFFF] hover:bg-[#E3ECEB] border border-[#DFDAD2] hover:border-[#3D5A58]/40 rounded-full transition-colors whitespace-nowrap shrink-0 min-h-[28px]"
+                  >
+                    <span className="px-1 py-0.5 rounded bg-[#E3ECEB] text-[#3D5A58] font-semibold leading-none">
+                      {chip.shortLabel}
+                    </span>
+                    <span className="font-medium text-[#2C2A29]">{chip.word}、</span>
+                  </button>
+                </HoverTooltip>
+              ))}
+              <HoverTooltip
+                placement="bottom"
+                className="inline-flex shrink-0 ml-auto"
+                content="別の論理の向き・接続詞の3候補に入れ替えます"
+              >
+                <button
+                  type="button"
+                  onClick={handleRefreshConnectorChips}
+                  aria-label="接続詞ヒントを入れ替える"
+                  className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-[#3D5A58] hover:bg-[#E3ECEB] rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[28px]"
+                >
+                  <RefreshCw className="w-3.5 h-3.5 shrink-0" />
+                  入替
+                </button>
+              </HoverTooltip>
             </div>
 
             {/* Flexible Multiline Textarea (ONLY vertically elastic region) */}

@@ -254,3 +254,17 @@ describe('BUILTIN_PATTERNS R80 2文ルール', () => {
     }
   });
 });
+
+import { pickDirectionalConnectorChips } from '../data/r80Connectors';
+
+describe('pickDirectionalConnectorChips', () => {
+  it('指定カテゴリから論理の向きが重複しにくい3語を返す', () => {
+    const chips = pickDirectionalConnectorChips('更新', 3);
+    assert.equal(chips.length, 3);
+    for (const c of chips) {
+      assert.ok(c.word.length > 0);
+      assert.ok(c.shortLabel.length > 0);
+      assert.ok(c.description.length > 0);
+    }
+  });
+});
