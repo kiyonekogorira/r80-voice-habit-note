@@ -27,7 +27,7 @@ export default defineConfig(() => {
         manifest: {
           id: base,
           name: 'R80 音声習慣化ノート',
-          short_name: 'R80ノート',
+          short_name: 'R80音声習慣化ノート',
           description:
             '音声入力と60の思考の型、予習カード・リフレーミング支援、AI判定・採点で毎日のR80（80字構造化メモ）をオフライン対応で習慣化するローカルファースト記録ノート。',
           theme_color: '#F4F1EA',
