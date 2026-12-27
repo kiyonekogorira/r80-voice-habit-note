@@ -592,13 +592,19 @@ export function PreviewModal({
           <span className="font-semibold text-[#3D5A58]">
             つなぎ言葉付き（{currentCard.scene}）
           </span>
-          <span
-            className={`font-mono-num font-semibold shrink-0 ${
-              isWithOk ? 'text-[#2E7D5B]' : 'text-[#B86B27]'
-            }`}
-          >
-            {lenWith}字（70〜90字適正）
-          </span>
+          {twoSentenceBranches.length >= 2 ? (
+            <span className="font-mono-num font-medium shrink-0 text-[#3D5A58]">
+              2文で比較（元3文 {lenWith}字）
+            </span>
+          ) : (
+            <span
+              className={`font-mono-num font-semibold shrink-0 ${
+                isWithOk ? 'text-[#2E7D5B]' : 'text-[#B86B27]'
+              }`}
+            >
+              {lenWith}字（70〜90字適正）
+            </span>
+          )}
         </div>
         {twoSentenceBranches.length >= 2 ? (
           <div className="space-y-2">

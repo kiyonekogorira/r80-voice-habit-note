@@ -255,7 +255,10 @@ describe('BUILTIN_PATTERNS R80 2文ルール', () => {
   });
 });
 
-import { pickDirectionalConnectorChips } from '../data/r80Connectors';
+import {
+  getAllR80Connectors,
+  pickDirectionalConnectorChips,
+} from '../data/r80Connectors';
 
 describe('pickDirectionalConnectorChips', () => {
   it('指定カテゴリから論理の向きが重複しにくい3語を返す', () => {
@@ -265,6 +268,27 @@ describe('pickDirectionalConnectorChips', () => {
       assert.ok(c.word.length > 0);
       assert.ok(c.shortLabel.length > 0);
       assert.ok(c.description.length > 0);
+    }
+  });
+});
+
+describe('R80 接続詞ライブラリとセルフチェックの同期', () => {
+  it('短い接続詞ライブラリの全語が runLocalSelfCheck の接続語判定に合格する', () => {
+    const words = getAllR80Connectors();
+    assert.ok(words.length >= 60);
+    for (const word of words) {
+      const sample = `今日は気づきがあった。${word}、少しずつ整えていきたい。`;
+      const res = runLocalSelfCheck(sample);
+      const reasonItem = res.items.find((i) => i.key === 'reason');
+      assert.equal(
+        reasonItem?.passed,
+        true,
+        `接続詞「${word}」がセルフチェックに合格していません`,
+      );
+      assert.ok(
+        word.length <= 8,
+        `接続詞「${word}」が長すぎます（${word.length}字）`,
+      );
     }
   });
 });

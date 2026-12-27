@@ -1,5 +1,8 @@
 import { DEFAULT_FAVORITE_IDS } from '../data/patterns';
-import { pickR80ConnectorHints } from '../data/r80Connectors';
+import {
+  getAllR80ConnectorMatchWords,
+  pickR80ConnectorHints,
+} from '../data/r80Connectors';
 import type {
   AiImportResult,
   AiTargetApp,
@@ -1068,8 +1071,27 @@ export interface LocalSelfCheckResult {
   passedCount: number;
 }
 
-const REASON_CONNECTOR_REGEX =
-  /(なぜなら|理由は|だから|ので|というのも|そこで|そのため|だからこそ|つまり|なぜかと|おかげで|せいで|ところが|しかし|ただし|一方で|とはいえ)/;
+const EXTRA_REASON_CONNECTORS = [
+  '理由は',
+  'ので',
+  'というのも',
+  'なぜかと',
+  'おかげで',
+  'せいで',
+] as const;
+
+const R80_CONNECTOR_MATCH_LIST = Array.from(
+  new Set([...getAllR80ConnectorMatchWords(), ...EXTRA_REASON_CONNECTORS]),
+).sort((a, b) => b.length - a.length);
+
+function findR80ConnectorInText(text: string): string | null {
+  for (const word of R80_CONNECTOR_MATCH_LIST) {
+    if (text.includes(word)) {
+      return word;
+    }
+  }
+  return null;
+}
 
 const SENTENCE_ENDING_REGEX = /[。！？!?]\s*$/;
 
@@ -1084,12 +1106,14 @@ export function runLocalSelfCheck(text: string): LocalSelfCheckResult {
   const lengthPassed = charCount >= 70 && charCount <= 90;
   const lengthDetail =
     charCount === 0
-      ? 'メモを入力してください'
+      ? 'メモを入力してください（基本は80字以内・1文40字前後）'
       : charCount < 70
         ? `${charCount}字（あと${70 - charCount}字ほど足すと目安に届きます）`
         : charCount <= 90
-          ? `${charCount}字（ちょうど良い70〜90字の目安です）`
-          : `${charCount}字（あと${charCount - 90}字ほど削るとすっきりします）`;
+          ? charCount <= 80
+            ? `${charCount}字（80字以内のちょうど良い長さです）`
+            : `${charCount}字（音声入力の目安70〜90字内。AIで80字以内にも整えられます）`
+          : `${charCount}字（あと${charCount - 80}字ほど絞ると80字以内に収まります）`;
 
   const sentenceEndMatches = trimmed.match(/[。！？!?]/g) ?? [];
   const twoSentencesPassed = sentenceEndMatches.length === 2;
@@ -1100,10 +1124,10 @@ export function runLocalSelfCheck(text: string): LocalSelfCheckResult {
         ? '句点「。」がまだありません（2文でまとめるとR80らしくなります）'
         : `文の区切りが${sentenceEndMatches.length}つです（2文に絞るとR80の基本形になります）`;
 
-  const matchedReason = trimmed.match(REASON_CONNECTOR_REGEX);
-  const reasonPassed = Boolean(matchedReason);
-  const reasonDetail = matchedReason
-    ? `「${matchedReason[1]}」などの接続語が入っています`
+  const matchedConnector = findR80ConnectorInText(trimmed);
+  const reasonPassed = Boolean(matchedConnector);
+  const reasonDetail = matchedConnector
+    ? `「${matchedConnector}」などの接続語が入っています`
     : '「なぜなら」「しかし」「だから」などの接続語が見当たりません';
 
   const endingPassed = trimmed.length > 0 && SENTENCE_ENDING_REGEX.test(trimmed);
@@ -1112,7 +1136,7 @@ export function runLocalSelfCheck(text: string): LocalSelfCheckResult {
     : '文末を「。」などで閉じると読み返しやすくなります';
 
   const items: LocalSelfCheckItem[] = [
-    { key: 'length', label: '文字数の目安（70〜90字）', passed: lengthPassed, detail: lengthDetail },
+    { key: 'length', label: '文字数の目安（基本80字以内／音声70〜90字）', passed: lengthPassed, detail: lengthDetail },
     { key: 'twoSentences', label: '2文構成（R80の基本）', passed: twoSentencesPassed, detail: twoSentencesDetail },
     { key: 'reason', label: '接続語・論理の向き', passed: reasonPassed, detail: reasonDetail },
     { key: 'ending', label: '文末のまとまり', passed: endingPassed, detail: endingDetail },
