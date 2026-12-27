@@ -590,8 +590,7 @@ export default function App() {
     const prompt = buildAiPrompt(trimmed, allPatterns);
     const ok = await copyToClipboard(prompt);
     if (ok) {
-      const targetKey = settings.aiTargetApp ?? 'gemini';
-      setShowAiLaunchAction(targetKey !== 'none');
+      setShowAiLaunchAction(true);
       showToast(
         label
           ? `${label}のAI用プロンプトをコピーしました`
@@ -883,6 +882,7 @@ export default function App() {
             ? `「${matchedPattern.category} / ${matchedPattern.title}」で記録を整理しました`
             : `「${matchedPattern.category} / ${matchedPattern.title}」として新規記録を追加しました`,
       );
+      setShowAiLaunchAction(false);
       return true;
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'JSONの取り込みに失敗しました。';
@@ -1417,6 +1417,56 @@ export default function App() {
 
           {/* 4. Fixed Footer Action Bar */}
           <footer className="shrink-0 space-y-1.5">
+            {/* Persistent AI Copy -> Open AI -> Import Reply Mini Guide Bar */}
+            {showAiLaunchAction && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#E3ECEB] border border-[#3D5A58]/25"
+              >
+                <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                  <span className="text-xs font-semibold text-[#2C2A29] mr-0.5">
+                    コピー済み:
+                  </span>
+                  {(() => {
+                    const target = AI_TARGET_OPTIONS.find(
+                      (opt) => opt.key === (settings.aiTargetApp ?? 'gemini'),
+                    );
+                    if (!target?.url) return null;
+                    return (
+                      <a
+                        href={target.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-white bg-[#3D5A58] hover:bg-[#314a48] rounded-lg whitespace-nowrap transition-colors min-h-[32px]"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                        ① {target.label}を開く
+                      </a>
+                    );
+                  })()}
+                  <button
+                    type="button"
+                    onClick={() => setJsonImportTarget({ open: true, log: null })}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-white bg-[#2E7D5B] hover:bg-[#25664a] rounded-lg whitespace-nowrap transition-colors min-h-[32px]"
+                  >
+                    <FileJson className="w-3.5 h-3.5 shrink-0" />
+                    {(settings.aiTargetApp ?? 'gemini') !== 'none'
+                      ? '② 返事を入れる'
+                      : '返事を入れる'}
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAiLaunchAction(false)}
+                  aria-label="案内を閉じる"
+                  className="p-1 text-[#6B6560] hover:text-[#2C2A29] rounded-lg shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+
             {/* Top Row: 3 Equal Buttons (All features always usable) */}
             <div className="grid grid-cols-3 gap-2">
               <HoverTooltip
@@ -1507,25 +1557,7 @@ export default function App() {
                       ? 'オフライン中（キーボード入力・保存OK）'
                       : '')}
                 </p>
-                {showAiLaunchAction && (() => {
-                  const target = AI_TARGET_OPTIONS.find(
-                    (opt) => opt.key === (settings.aiTargetApp ?? 'gemini'),
-                  );
-                  if (!target?.url) return null;
-                  return (
-                    <a
-                      href={target.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => setShowAiLaunchAction(false)}
-                      className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-white bg-[#3D5A58] hover:bg-[#314a48] rounded-lg whitespace-nowrap transition-colors"
-                    >
-                      <ExternalLink className="w-3 h-3 shrink-0" />
-                      {target.label}を開く
-                    </a>
-                  );
-                })()}
-                {showOfflineRecoveryAction && isOnline && !showAiLaunchAction && (
+                {showOfflineRecoveryAction && isOnline && (
                   <button
                     type="button"
                     onClick={() => {
@@ -1541,6 +1573,16 @@ export default function App() {
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0">
+                <HoverTooltip content="外部AIから返ってきた内容（JSON）を貼り付けて新しい記録として取り込みます">
+                  <button
+                    type="button"
+                    onClick={() => setJsonImportTarget({ open: true, log: null })}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#3D5A58] hover:underline px-1.5 py-1 rounded-lg whitespace-nowrap shrink-0"
+                  >
+                    <FileJson className="w-3.5 h-3.5 shrink-0" />
+                    {isSimple ? '返事を入れる' : 'JSON取込'}
+                  </button>
+                </HoverTooltip>
                 <PWAInstallButton
                   variant="compact"
                   onInstalled={() => showToast('ホーム画面へアプリを追加しました')}

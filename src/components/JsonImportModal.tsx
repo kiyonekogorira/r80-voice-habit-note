@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { ClipboardPaste, X } from 'lucide-react';
 import type { R80Log } from '../types';
 import { HoverTooltip } from './HoverTooltip';
 
@@ -19,14 +19,35 @@ export function JsonImportModal({
   onImport,
 }: JsonImportModalProps) {
   const [jsonText, setJsonText] = useState('');
+  const [pasteNotice, setPasteNotice] = useState('');
 
   useEffect(() => {
     if (isOpen) {
       setJsonText('');
+      setPasteNotice('');
     }
   }, [isOpen, targetLog?.id]);
 
   if (!isOpen) return null;
+
+  const handlePasteFromClipboard = async () => {
+    setPasteNotice('');
+    try {
+      if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') {
+        setPasteNotice('長押しまたは Ctrl+V で貼り付けてください');
+        return;
+      }
+      const clipText = await navigator.clipboard.readText();
+      if (!clipText.trim()) {
+        setPasteNotice('クリップボードが空です');
+        return;
+      }
+      setJsonText(clipText);
+      setPasteNotice('貼り付けました');
+    } catch {
+      setPasteNotice('長押しまたは Ctrl+V で貼り付けてください');
+    }
+  };
 
   const handleSubmit = () => {
     const ok = onImport(jsonText, targetLog);
@@ -86,14 +107,29 @@ export function JsonImportModal({
           )}
 
           <div>
-            <label
-              htmlFor="json-import-textarea"
-              className="block text-xs font-medium text-[#6B6560] mb-1.5"
-            >
-              {simpleMode
-                ? 'AIから返ってきた内容をそのまま貼り付けてください（自動で読み取ります）'
-                : 'AIチャットからコピーしたJSONを貼り付けてください（コードブロック付きでもそのまま解析します）'}
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <label
+                htmlFor="json-import-textarea"
+                className="block text-xs font-medium text-[#6B6560]"
+              >
+                {simpleMode
+                  ? 'AIから返ってきた内容をそのまま貼り付け'
+                  : 'AIチャットからコピーしたJSONを貼り付け'}
+              </label>
+              <button
+                type="button"
+                onClick={handlePasteFromClipboard}
+                className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-[#3D5A58] bg-[#E3ECEB] hover:bg-[#d3e2e0] rounded-lg transition-colors min-h-[30px]"
+              >
+                <ClipboardPaste className="w-3.5 h-3.5 shrink-0" />
+                貼り付け
+              </button>
+            </div>
+            {pasteNotice && (
+              <p role="status" className="text-xs text-[#3D5A58] mb-1.5">
+                {pasteNotice}
+              </p>
+            )}
             <textarea
               id="json-import-textarea"
               rows={7}
