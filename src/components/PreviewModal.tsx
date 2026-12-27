@@ -138,8 +138,10 @@ function renderPlainWithConnectorBreaks(text: string) {
     .map((s) => s.trim())
     .filter((s) => s.length > 0);
   return segments.map((segment, idx) => (
-    <span key={idx}>
-      {idx > 0 && <br />}
+    <span
+      key={idx}
+      className={idx > 0 ? 'block pl-[4.5em]' : 'block'}
+    >
       {segment}
     </span>
   ));
