@@ -1944,6 +1944,7 @@ export default function App() {
         onClose={() => setIsShareOpen(false)}
         title="R80 音声習慣化ノート"
         shareText="音声入力と60の思考の型で毎日のR80（80字構造化メモ）を習慣化するローカルファースト記録ノート"
+        url="https://kiyonekogorira.github.io/r80-voice-habit-note/"
         theme="washi"
       />
       </Suspense>
