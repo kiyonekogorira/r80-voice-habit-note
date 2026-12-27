@@ -1,7 +1,7 @@
 /**
  * R80（2文・80字以内・2文目の先頭に接続詞）本番プロンプト用の接続詞・接続語ライブラリ。
- * 全量を一度にAIへ渡すと偏りや迷いが出やすいため、6カテゴリごとに代表例を整理し、
- * 毎回バランスよくランダムに数語をヒントとして渡します。
+ * 全200グループ（docs/r80-connectors-200.md）から6カテゴリごとに厳選した代表セットを収録し、
+ * 毎回バランスよくランダムに数語をヒントとしてAIへ渡します。
  */
 export const R80_CATEGORY_CONNECTORS: Record<string, readonly string[]> = {
   基本: [
@@ -11,10 +11,28 @@ export const R80_CATEGORY_CONNECTORS: Record<string, readonly string[]> = {
     'さらに',
     '要するに',
     '具体的には',
-    'とくになぜなら',
+    'とくに',
     '一言で言えば',
     'ちなみに',
     'あらためて',
+    'しかも',
+    '加えて',
+    '同じように',
+    'よく見ると',
+    '意外にも',
+    '結局のところ',
+    '突き詰めると',
+    '分解すると',
+    '整理すると',
+    '正確に言うなら',
+    '短くまとめると',
+    '核心だけ残せば',
+    '細かく見ると',
+    '引きで見ると',
+    '根拠になっているのは',
+    '事実だけ見ると',
+    '結論から言うと',
+    '名前をつけるなら',
   ],
   実践: [
     'だから',
@@ -27,6 +45,24 @@ export const R80_CATEGORY_CONNECTORS: Record<string, readonly string[]> = {
     '続けるコツは',
     '手始めに',
     '気をつけたいのは',
+    '定着させるには',
+    '失敗を防ぐには',
+    '今すぐできるのは',
+    'とりあえず',
+    '優先したいのは',
+    '逆にやめたいのは',
+    '仕組みに任せるなら',
+    '環境を変えるなら',
+    '実験するなら',
+    '先に済ませたいのは',
+    '順番を変えると',
+    '次もうまくやるには',
+    'まずは1分だけ',
+    '小さく始めるなら',
+    'テンプレ化するなら',
+    'ルーティンにすれば',
+    'きっかけとして',
+    '明日の自分が助かるよう',
   ],
   更新: [
     'しかし',
@@ -39,6 +75,24 @@ export const R80_CATEGORY_CONNECTORS: Record<string, readonly string[]> = {
     '前と違うのは',
     '見方を変えれば',
     'とはいえ',
+    'かえって',
+    '対照的に',
+    'それとは別に',
+    '発想を変えれば',
+    '以前と違って',
+    '昨日と比べれば',
+    '別の尺度なら',
+    '問題というより',
+    '本当の問題は',
+    '副作用として',
+    '逆に作用して',
+    '決定的な差は',
+    'ズレが生まれたのは',
+    '噛み合っていないのは',
+    '視座を上げると',
+    '状況が変われば',
+    '小さな変化として',
+    'アップデートするなら',
   ],
   疑問: [
     'なぜなら',
@@ -51,6 +105,24 @@ export const R80_CATEGORY_CONNECTORS: Record<string, readonly string[]> = {
     '本当に知りたいのは',
     'まだ見えないのは',
     '背景には',
+    'きっかけは',
+    '別の問いを立てるなら',
+    '確かめたいのは',
+    '予想としては',
+    '本当にそうかと言えば',
+    '見落としがちなのは',
+    '引っかかるのは',
+    '重く感じたのは',
+    '盲点だったのは',
+    '抜けていたのは',
+    '聞いてみたいのは',
+    '確認したいのは',
+    'そうなると今度は',
+    '次の振り返りでは',
+    '宿題として',
+    '迷うのは',
+    '揺れているのは',
+    '判断材料として',
   ],
   意見: [
     'なぜなら',
@@ -63,6 +135,24 @@ export const R80_CATEGORY_CONNECTORS: Record<string, readonly string[]> = {
     '正直に言うと',
     '納得できた理由は',
     '誰かに伝えるなら',
+    'もちろん',
+    '逆の立場なら',
+    '受け手からすれば',
+    '初心者から見れば',
+    '大事にしたい軸は',
+    '判断基準としては',
+    '本音を言えば',
+    '助かったのは',
+    'よかった点は',
+    '腑に落ちたのは',
+    'モヤっとしたのは',
+    '冷静に見ると',
+    '外から見れば',
+    '相手が知りたいのは',
+    '柔らかく言えば',
+    '共有する価値があるのは',
+    '長い目で見れば',
+    '自分で持ちたいのは',
   ],
   省エネ: [
     'なぜなら',
@@ -75,6 +165,24 @@ export const R80_CATEGORY_CONNECTORS: Record<string, readonly string[]> = {
     '今日はまず',
     '焦らずに',
     'よくやった点は',
+    'もっとラクにするなら',
+    '手を抜くとしたら',
+    '気楽に考えるなら',
+    '疲れているときは',
+    '割り切るなら',
+    '手放してもいいのは',
+    '区切りをつけるなら',
+    '急がなくても',
+    '比べなくていいのは',
+    '立て直すなら',
+    '休むとしたら',
+    '力みすぎず',
+    '淡々と',
+    '今日は十分に',
+    '認めていいのは',
+    'ほっとしたのは',
+    '一晩置くと',
+    'ひとまずこれで',
   ],
 };
 
@@ -90,7 +198,7 @@ export const R80_CORE_CONNECTORS = [
 ] as const;
 
 /**
- * 6カテゴリから偏りなく1〜2語ずつピックアップし、AIプロンプト用の接続詞ヒント配列を返します。
+ * 6カテゴリから偏りなくピックアップし、AIプロンプト用の接続詞ヒント配列を返します。
  */
 export function pickR80ConnectorHints(maxCount = 8): string[] {
   const categories = Object.keys(R80_CATEGORY_CONNECTORS);
@@ -100,14 +208,24 @@ export function pickR80ConnectorHints(maxCount = 8): string[] {
   for (const cat of categories) {
     const pool = R80_CATEGORY_CONNECTORS[cat];
     if (!pool || pool.length === 0) continue;
-    const candidate = pool[Math.floor(Math.random() * pool.length)];
-    // 念のためクリーンな1語だけ採用
-    const word = candidate === 'とくになぜなら' ? 'とくに' : candidate;
+    const word = pool[Math.floor(Math.random() * pool.length)];
     if (!used.has(word)) {
       used.add(word);
       picked.push(word);
     }
     if (picked.length >= maxCount) break;
+  }
+
+  // maxCount に満たない分を全カテゴリからランダム補充（重複なし）
+  const allWords = Object.values(R80_CATEGORY_CONNECTORS).flat();
+  let guard = 0;
+  while (picked.length < maxCount && guard < 40) {
+    guard += 1;
+    const word = allWords[Math.floor(Math.random() * allWords.length)];
+    if (!used.has(word)) {
+      used.add(word);
+      picked.push(word);
+    }
   }
 
   for (const fallback of R80_CORE_CONNECTORS) {
