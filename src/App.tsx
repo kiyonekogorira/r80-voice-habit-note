@@ -1382,7 +1382,11 @@ export default function App() {
               <HoverTooltip
                 placement="bottom"
                 className="inline-flex shrink-0 ml-auto"
-                content="別の論理の向き・接続詞の3候補に入れ替えます"
+                content={
+                  selectedPattern
+                    ? `同じ型カテゴリ（${selectedPattern.category}）から別の論理の向き・接続詞の3候補に入れ替わります`
+                    : '別の論理の向き・接続詞の3候補に入れ替わります'
+                }
               >
                 <button
                   type="button"
