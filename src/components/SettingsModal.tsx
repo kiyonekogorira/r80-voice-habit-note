@@ -1,4 +1,5 @@
 import {
+  ExternalLink,
   HelpCircle,
   LayoutGrid,
   Sparkles,
@@ -7,7 +8,8 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
-import type { AppSettings, TextScale } from '../types';
+import type { AiTargetApp, AppSettings, TextScale } from '../types';
+import { AI_TARGET_OPTIONS } from '../utils/r80';
 import { HoverTooltip } from './HoverTooltip';
 import { PWAInstallButton } from './PWAInstallButton';
 
@@ -59,6 +61,18 @@ export function SettingsModal({
       next
         ? 'やさしい言葉表示にしました（すべての機能がそのまま使えます）'
         : '標準の言葉表示に戻しました',
+    );
+  };
+
+  const currentAiTarget: AiTargetApp = settings.aiTargetApp ?? 'gemini';
+
+  const changeAiTarget = (next: AiTargetApp) => {
+    onUpdateSettings({ ...settings, aiTargetApp: next });
+    const found = AI_TARGET_OPTIONS.find((opt) => opt.key === next);
+    onShowToast(
+      next === 'none'
+        ? 'コピー後のAIリンク表示をオフにしました'
+        : `AI用コピー後の貼り付け先を「${found?.label ?? next}」にしました`,
     );
   };
 
@@ -238,6 +252,43 @@ export function SettingsModal({
               onInstalled={() => onShowToast('ホーム画面へアプリを追加しました')}
               onShowToast={onShowToast}
             />
+          </section>
+
+          {/* AI Copy Target Selector */}
+          <section className="p-3.5 rounded-xl bg-[#FFFFFF] border border-[#DFDAD2] space-y-2.5">
+            <div className="flex items-center gap-2 min-w-0">
+              <ExternalLink className="w-4 h-4 text-[#3D5A58] shrink-0" />
+              <span className="text-sm font-semibold text-[#2C2A29]">
+                AI用コピーの貼り付け先
+              </span>
+            </div>
+            <div
+              className="grid grid-cols-4 gap-1.5"
+              role="group"
+              aria-label="AI用コピーの貼り付け先"
+            >
+              {AI_TARGET_OPTIONS.map((opt) => {
+                const active = currentAiTarget === opt.key;
+                return (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => changeAiTarget(opt.key)}
+                    className={`w-full min-h-[38px] text-xs font-semibold rounded-xl border transition-colors whitespace-nowrap px-1 ${
+                      active
+                        ? 'bg-[#3D5A58] text-white border-[#3D5A58]'
+                        : 'bg-[#FAF8F5] text-[#2C2A29] border-[#DFDAD2] hover:bg-[#E3ECEB]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-xs text-[#6B6560] leading-relaxed">
+              「AI用コピー」を押したあと、選んだサービスを開くボタンを表示します（各サービスの制約によりアプリ内埋め込みではなく新しいタブで開きます）。
+            </p>
           </section>
 
           {/* AI Decision ON/OFF Toggle */}

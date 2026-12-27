@@ -1,6 +1,7 @@
 import { DEFAULT_FAVORITE_IDS } from '../data/patterns';
 import type {
   AiImportResult,
+  AiTargetApp,
   AppSettings,
   BackupPayload,
   CharCountState,
@@ -25,11 +26,23 @@ const STORAGE_KEYS = {
 // GitHub Pages 等の静的ホスティングビルド時は初期状態で AI 判定を OFF にする
 const IS_STATIC_HOSTING = import.meta.env?.VITE_STATIC_HOSTING === 'true';
 
+export const AI_TARGET_OPTIONS: ReadonlyArray<{
+  key: AiTargetApp;
+  label: string;
+  url: string | null;
+}> = [
+  { key: 'gemini', label: 'Gemini', url: 'https://gemini.google.com/app' },
+  { key: 'chatgpt', label: 'ChatGPT', url: 'https://chatgpt.com/' },
+  { key: 'claude', label: 'Claude', url: 'https://claude.ai/new' },
+  { key: 'none', label: '表示しない', url: null },
+];
+
 export const DEFAULT_SETTINGS: AppSettings = {
   aiDecisionEnabled: !IS_STATIC_HOSTING,
   largeText: false,
   textScale: 'normal',
   simpleMode: false,
+  aiTargetApp: 'gemini',
 };
 
 export function normalizeTag(raw: string): string {
@@ -574,6 +587,13 @@ export function loadStoredSettings(): AppSettings {
         : largeText
           ? 'large'
           : 'normal';
+    const aiTargetApp: AiTargetApp =
+      parsed.aiTargetApp === 'gemini' ||
+      parsed.aiTargetApp === 'chatgpt' ||
+      parsed.aiTargetApp === 'claude' ||
+      parsed.aiTargetApp === 'none'
+        ? parsed.aiTargetApp
+        : 'gemini';
     return {
       aiDecisionEnabled:
         typeof parsed.aiDecisionEnabled === 'boolean'
@@ -585,6 +605,7 @@ export function loadStoredSettings(): AppSettings {
         typeof parsed.simpleMode === 'boolean'
           ? parsed.simpleMode
           : DEFAULT_SETTINGS.simpleMode,
+      aiTargetApp,
     };
   } catch {
     return { ...DEFAULT_SETTINGS };

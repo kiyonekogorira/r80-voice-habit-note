@@ -109,11 +109,14 @@ export interface AiImportResult {
 
 export type TextScale = 'normal' | 'large' | 'xlarge' | 'xxlarge';
 
+export type AiTargetApp = 'gemini' | 'chatgpt' | 'claude' | 'none';
+
 export interface AppSettings {
   aiDecisionEnabled: boolean;
   largeText: boolean;
   textScale?: TextScale;
   simpleMode: boolean;
+  aiTargetApp?: AiTargetApp;
 }
 
 export interface PendingRestoreData {

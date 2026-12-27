@@ -4,6 +4,7 @@ import {
   Check,
   Compass,
   Copy,
+  ExternalLink,
   FileJson,
   HelpCircle,
   History,
@@ -66,6 +67,7 @@ import type {
 } from './types';
 import { evaluateNoteWithDecisionApi } from './utils/decisionApi';
 import {
+  AI_TARGET_OPTIONS,
   buildAiPrompt,
   buildMarkdownExport,
   calculateStreak,
@@ -135,6 +137,7 @@ export default function App() {
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [historyInitialFilter, setHistoryInitialFilter] = useState<string>('すべて');
   const [showOfflineRecoveryAction, setShowOfflineRecoveryAction] = useState(false);
+  const [showAiLaunchAction, setShowAiLaunchAction] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [isHelpGuideOpen, setIsHelpGuideOpen] = useState(false);
@@ -587,6 +590,8 @@ export default function App() {
     const prompt = buildAiPrompt(trimmed, allPatterns);
     const ok = await copyToClipboard(prompt);
     if (ok) {
+      const targetKey = settings.aiTargetApp ?? 'gemini';
+      setShowAiLaunchAction(targetKey !== 'none');
       showToast(
         label
           ? `${label}のAI用プロンプトをコピーしました`
@@ -1502,7 +1507,25 @@ export default function App() {
                       ? 'オフライン中（キーボード入力・保存OK）'
                       : '')}
                 </p>
-                {showOfflineRecoveryAction && isOnline && (
+                {showAiLaunchAction && (() => {
+                  const target = AI_TARGET_OPTIONS.find(
+                    (opt) => opt.key === (settings.aiTargetApp ?? 'gemini'),
+                  );
+                  if (!target?.url) return null;
+                  return (
+                    <a
+                      href={target.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setShowAiLaunchAction(false)}
+                      className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-white bg-[#3D5A58] hover:bg-[#314a48] rounded-lg whitespace-nowrap transition-colors"
+                    >
+                      <ExternalLink className="w-3 h-3 shrink-0" />
+                      {target.label}を開く
+                    </a>
+                  );
+                })()}
+                {showOfflineRecoveryAction && isOnline && !showAiLaunchAction && (
                   <button
                     type="button"
                     onClick={() => {
