@@ -78,27 +78,30 @@ export function getCharCountEvaluation(count: number): {
   if (count === 0) {
     return {
       state: 'empty',
-      message: '70〜90字を目安に声でまとめてみましょう',
+      message: '80字以内の2文が基本（音声では70〜90字目安）',
       progressPercent: 0,
     };
   }
   if (count < 70) {
     return {
       state: 'short',
-      message: `あと${70 - count}字ほど足すと目標に届きます`,
+      message: `あと${70 - count}字ほど足すと目安（70〜90字）に届きます`,
       progressPercent,
     };
   }
   if (count <= 90) {
     return {
       state: 'optimal',
-      message: 'ちょうど良いR80の長さです',
+      message:
+        count <= 80
+          ? 'ちょうど良いR80の長さです（80字以内）'
+          : '音声入力の良い長さです（目標80字前後）',
       progressPercent,
     };
   }
   return {
     state: 'over',
-    message: `あと${count - 90}字ほど削るとすっきりします`,
+    message: `あと${count - 80}字ほど絞ると80字以内に収まります`,
     progressPercent: 100,
   };
 }
@@ -161,7 +164,7 @@ export function buildAiPrompt(rawText: string, allPatterns: R80Pattern[]): strin
   "isNew": false,
   "category": "カテゴリ名",
   "title": "短い題名",
-  "guide": "「〇〇で、理由は〜」のような穴埋め形式",
+  "guide": "〇〇だ。なぜなら、〜からだ。（2文の穴埋め形式）",
   "r80": "80字以内の2文構成（2文目の先頭に接続詞を入れた自然なR80）"
 }
 
@@ -206,7 +209,7 @@ export function parseAiImportJson(input: string): AiImportResult {
     isNew,
     category,
     title,
-    guide: guide || `「${title}について〇〇で、理由は〜」`,
+    guide: guide || `${title}は〇〇だ。なぜなら、〜からだ。`,
     r80,
   };
 }

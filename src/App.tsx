@@ -25,6 +25,7 @@ import { BUILTIN_PREVIEW_CARDS } from './data/previewCards';
 import { DecisionPanel } from './components/DecisionPanel';
 import { HoverTooltip } from './components/HoverTooltip';
 import { PWAInstallButton } from './components/PWAInstallButton';
+import { R80GuideText } from './components/R80GuideText';
 import { UsageCountBadge } from './components/UsageCountBadge';
 
 const EditLogModal = lazy(() =>
@@ -824,7 +825,7 @@ export default function App() {
           id: maxId + 1,
           category: parsed.category,
           title: parsed.title,
-          guide: parsed.guide || `「${parsed.title}について〇〇で、理由は〜」`,
+          guide: parsed.guide || `${parsed.title}は〇〇だ。なぜなら、〜からだ。`,
           isCustom: true,
         };
         setCustomPatterns((prev) => [...prev, created]);
@@ -1287,7 +1288,7 @@ export default function App() {
                       </span>
                     </div>
                     <p className="text-xs sm:text-sm text-[#2C2A29] font-medium mt-1 leading-snug">
-                      {selectedPattern.guide}
+                      <R80GuideText guide={selectedPattern.guide} />
                     </p>
                   </div>
                 ) : (

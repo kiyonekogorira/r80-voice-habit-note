@@ -3,6 +3,7 @@ import { Check, Pencil, Search, Shuffle, Star, Trash2, X } from 'lucide-react';
 import { BUILTIN_CATEGORIES } from '../data/patterns';
 import type { R80Pattern } from '../types';
 import { HoverTooltip } from './HoverTooltip';
+import { R80GuideText } from './R80GuideText';
 import { UsageCountBadge } from './UsageCountBadge';
 
 interface PatternsModalProps {
@@ -117,7 +118,7 @@ export function PatternsModal({
       ...pattern,
       category: cat,
       title,
-      guide: guide || `「${title}について〇〇で、理由は〜」`,
+      guide: guide || `${title}は〇〇だ。なぜなら、〜からだ。`,
       isCustom: true,
     });
     cancelEdit();
@@ -343,7 +344,7 @@ export function PatternsModal({
                         )}
                       </div>
                       <p className="text-xs text-[#6B6560] mt-1 leading-relaxed">
-                        {pattern.guide}
+                        <R80GuideText guide={pattern.guide} />
                       </p>
                     </button>
 

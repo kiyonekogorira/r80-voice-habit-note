@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { BUILTIN_PATTERNS } from '../data/patterns';
 import type { PreviewCard, R80Log } from '../types';
 import {
   calculateStreak,
@@ -237,5 +238,19 @@ describe('isPreviewLog', () => {
       tags: ['#予習'],
     });
     assert.equal(isPreviewLog(legacyPreview), true);
+  });
+});
+
+describe('BUILTIN_PATTERNS R80 2文ルール', () => {
+  it('全60型のガイド文がすべて句点2つの2文構成になっている', () => {
+    assert.equal(BUILTIN_PATTERNS.length, 60);
+    for (const p of BUILTIN_PATTERNS) {
+      const ends = p.guide.match(/[。！？]/g) ?? [];
+      assert.equal(
+        ends.length,
+        2,
+        `ID ${p.id} (${p.title}) のガイドが2文構成ではありません: ${p.guide}`,
+      );
+    }
   });
 });
