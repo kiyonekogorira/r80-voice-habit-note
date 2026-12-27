@@ -1,4 +1,5 @@
 import { DEFAULT_FAVORITE_IDS } from '../data/patterns';
+import { pickR80ConnectorHints } from '../data/r80Connectors';
 import type {
   AiImportResult,
   AiTargetApp,
@@ -142,12 +143,18 @@ export function buildAiPrompt(rawText: string, allPatterns: R80Pattern[]): strin
   const patternList = allPatterns
     .map((p) => `${p.id}. ${p.category} / ${p.title}：${p.guide}`)
     .join('\n');
+  const connectorHints = pickR80ConnectorHints(8).join('、');
 
-  return `あなたはR80（80字前後の構造化メモ）の編集者です。
+  return `あなたはR80（2文・80字以内の構造化メモ）の編集者です。
 以下の【音声入力】を読み、次のいずれかを行ってください。
 
 1. 【既存の型】に当てはまるものがあれば1つ選ぶ（isNew: false）。
 2. しっくりこない場合は、新しい型を1つ作成する（isNew: true）。
+
+【R80の基本ルール（必須）】
+- r80 は必ず「80字以内の2文構成」（句点「。」が2つ、目安は1文40字前後）にすること。
+- 2文目の先頭には必ず文脈に合った接続詞・接続語を入れること。
+- 今回の接続詞ヒント（文脈に合うものがあれば活用、他も可）: ${connectorHints}
 
 出力は必ず以下のJSON形式だけにしてください（前後の説明文は不要です）。
 {
@@ -155,7 +162,7 @@ export function buildAiPrompt(rawText: string, allPatterns: R80Pattern[]): strin
   "category": "カテゴリ名",
   "title": "短い題名",
   "guide": "「〇〇で、理由は〜」のような穴埋め形式",
-  "r80": "70〜90字に整えた自然なR80の文章"
+  "r80": "80字以内の2文構成（2文目の先頭に接続詞を入れた自然なR80）"
 }
 
 【音声入力】
@@ -1007,8 +1014,46 @@ export function countPreviewCardUsage(
   return counts;
 }
 
+export interface TwoSentenceBranch {
+  connector: string;
+  firstSentence: string;
+  secondSentence: string;
+  fullText: string;
+  plainLength: number;
+}
+
+/**
+ * 予習カードの「第1文。（接続詞①）第2文。（接続詞②）第3文。」を、
+ * R80本来の「第1文 ＋ 接続詞でつなぐ第2文」の分岐パターン配列へ分解します。
+ */
+export function splitPreviewIntoTwoSentenceBranches(
+  r80WithConnectors: string,
+): TwoSentenceBranch[] {
+  const parts = String(r80WithConnectors || '').split(/(（[^）]+）)/g);
+  const firstSentence = (parts[0] ?? '').trim();
+  if (!firstSentence) return [];
+
+  const branches: TwoSentenceBranch[] = [];
+  for (let i = 1; i < parts.length; i += 2) {
+    const connector = (parts[i] ?? '').trim();
+    const rest = (parts[i + 1] ?? '').trim();
+    if (!connector || !rest) continue;
+    const secondSentence = `${connector}${rest}`;
+    const fullText = `${firstSentence}${secondSentence}`;
+    const plainLength = countR80Chars(stripPreviewConnectors(fullText));
+    branches.push({
+      connector,
+      firstSentence,
+      secondSentence,
+      fullText,
+      plainLength,
+    });
+  }
+  return branches;
+}
+
 export interface LocalSelfCheckItem {
-  key: 'length' | 'reason' | 'ending';
+  key: 'length' | 'twoSentences' | 'reason' | 'ending';
   label: string;
   passed: boolean;
   detail: string;
@@ -1043,11 +1088,20 @@ export function runLocalSelfCheck(text: string): LocalSelfCheckResult {
           ? `${charCount}字（ちょうど良い70〜90字の目安です）`
           : `${charCount}字（あと${charCount - 90}字ほど削るとすっきりします）`;
 
+  const sentenceEndMatches = trimmed.match(/[。！？!?]/g) ?? [];
+  const twoSentencesPassed = sentenceEndMatches.length === 2;
+  const twoSentencesDetail =
+    sentenceEndMatches.length === 2
+      ? '2文構成（R80の基本形）になっています'
+      : sentenceEndMatches.length === 0
+        ? '句点「。」がまだありません（2文でまとめるとR80らしくなります）'
+        : `文の区切りが${sentenceEndMatches.length}つです（2文に絞るとR80の基本形になります）`;
+
   const matchedReason = trimmed.match(REASON_CONNECTOR_REGEX);
   const reasonPassed = Boolean(matchedReason);
   const reasonDetail = matchedReason
-    ? `「${matchedReason[1]}」などのつなぎ語が入っています`
-    : '「なぜなら」「だから」「ので」などの根拠語が見当たりません';
+    ? `「${matchedReason[1]}」などの接続語が入っています`
+    : '「なぜなら」「しかし」「だから」などの接続語が見当たりません';
 
   const endingPassed = trimmed.length > 0 && SENTENCE_ENDING_REGEX.test(trimmed);
   const endingDetail = endingPassed
@@ -1056,7 +1110,8 @@ export function runLocalSelfCheck(text: string): LocalSelfCheckResult {
 
   const items: LocalSelfCheckItem[] = [
     { key: 'length', label: '文字数の目安（70〜90字）', passed: lengthPassed, detail: lengthDetail },
-    { key: 'reason', label: '理由・接続のヒント', passed: reasonPassed, detail: reasonDetail },
+    { key: 'twoSentences', label: '2文構成（R80の基本）', passed: twoSentencesPassed, detail: twoSentencesDetail },
+    { key: 'reason', label: '接続語・論理の向き', passed: reasonPassed, detail: reasonDetail },
     { key: 'ending', label: '文末のまとまり', passed: endingPassed, detail: endingDetail },
   ];
 

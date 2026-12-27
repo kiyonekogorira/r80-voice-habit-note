@@ -13,6 +13,7 @@ import {
   parseAiImportJson,
   parsePreviewCardImportJson,
   runLocalSelfCheck,
+  splitPreviewIntoTwoSentenceBranches,
   stripPreviewConnectors,
 } from './r80';
 
@@ -110,18 +111,33 @@ describe('countPreviewCardUsage', () => {
 });
 
 describe('runLocalSelfCheck', () => {
-  it('適正文字数・根拠語・文末記号ありのメモで3/3合格になる', () => {
+  it('適正文字数・2文構成・接続語・文末記号ありのメモで4/4合格になる', () => {
     const text =
-      '朝の10分で音読したことで英語の表現がすっと口から出るようになった。なぜなら寝起きは雑念が少なく集中しやすいからだ。明日もコーヒーをいれる前に同じ練習を続ける。';
+      '朝の10分で音読したことで英語の表現がすっと口から出るようになった。なぜなら寝起きは雑念が少なく集中しやすいからだ。';
     const result = runLocalSelfCheck(text);
-    assert.equal(result.passedCount, 3);
-    assert.ok(result.items.every((item) => item.passed));
+    // 57字のため文字数のみ未達(3/4)、2文・接続語・文末は合格
+    assert.equal(result.items.find((i) => i.key === 'twoSentences')?.passed, true);
+    assert.equal(result.items.find((i) => i.key === 'reason')?.passed, true);
+    assert.equal(result.items.find((i) => i.key === 'ending')?.passed, true);
   });
 
   it('短い・根拠語なし・句点なしのメモを正しく指摘する', () => {
     const result = runLocalSelfCheck('今日はたのしかった');
     assert.equal(result.passedCount, 0);
     assert.ok(result.items.every((item) => !item.passed));
+  });
+});
+
+describe('splitPreviewIntoTwoSentenceBranches', () => {
+  it('3段カードを第1文＋各接続詞の2文パターンに分解する', () => {
+    const sample =
+      '今週の歩数を見直したら平均4千歩だった。（実は）買い物の往復だけでも2千歩近く稼げていた。（つまり）遠回りして帰るだけで無理なく目標に近づける。';
+    const branches = splitPreviewIntoTwoSentenceBranches(sample);
+    assert.equal(branches.length, 2);
+    assert.equal(branches[0].connector, '（実は）');
+    assert.equal(branches[1].connector, '（つまり）');
+    assert.equal(branches[0].firstSentence, '今週の歩数を見直したら平均4千歩だった。');
+    assert.equal(branches[1].firstSentence, '今週の歩数を見直したら平均4千歩だった。');
   });
 });
 

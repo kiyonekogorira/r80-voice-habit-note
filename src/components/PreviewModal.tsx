@@ -34,6 +34,7 @@ import {
   type PreviewCardImportResult,
   saveStoredPreviewAudience,
   saveStoredRecentPreviewKeys,
+  splitPreviewIntoTwoSentenceBranches,
   stripPreviewConnectors,
 } from '../utils/r80';
 
@@ -177,6 +178,7 @@ export function PreviewModal({
   const [pendingImport, setPendingImport] = useState<PreviewCardImportResult | null>(null);
   const [confirmDeleteKey, setConfirmDeleteKey] = useState<string | null>(null);
   const [localStatus, setLocalStatus] = useState('');
+  const [panelViewMode, setPanelViewMode] = useState<'full' | 'split2'>('full');
   const [lastSavedNotice, setLastSavedNotice] = useState<{
     title: string;
     length: number;
@@ -372,6 +374,13 @@ export function PreviewModal({
 
   const plainText = useMemo(
     () => (currentCard ? stripPreviewConnectors(currentCard.r80WithConnectors) : ''),
+    [currentCard],
+  );
+  const twoSentenceBranches = useMemo(
+    () =>
+      currentCard
+        ? splitPreviewIntoTwoSentenceBranches(currentCard.r80WithConnectors)
+        : [],
     [currentCard],
   );
   const lenWith = useMemo(
@@ -576,23 +585,87 @@ export function PreviewModal({
       <div
         className={`${
           compact ? 'p-2.5' : 'p-3'
-        } rounded-xl bg-[#E3ECEB]/80 border border-[#3D5A58]/25 space-y-1`}
+        } rounded-xl bg-[#E3ECEB]/80 border border-[#3D5A58]/25 space-y-2`}
       >
-        <div className="flex items-center justify-between gap-2 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="font-semibold text-[#3D5A58]">
             つなぎ言葉付き（{currentCard.scene}）
           </span>
-          <span
-            className={`font-mono-num font-semibold shrink-0 ${
-              isWithOk ? 'text-[#2E7D5B]' : 'text-[#B86B27]'
-            }`}
-          >
-            {lenWith}字（70〜90字適正）
-          </span>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {twoSentenceBranches.length >= 2 && (
+              <div
+                className="inline-flex rounded-lg border border-[#3D5A58]/25 bg-[#FFFFFF] p-0.5"
+                role="group"
+                aria-label="表示切替"
+              >
+                <button
+                  type="button"
+                  aria-pressed={panelViewMode === 'full'}
+                  onClick={() => setPanelViewMode('full')}
+                  className={`px-2 py-0.5 text-xs font-medium rounded-md transition-colors ${
+                    panelViewMode === 'full'
+                      ? 'bg-[#3D5A58] text-white'
+                      : 'text-[#6B6560] hover:text-[#2C2A29]'
+                  }`}
+                >
+                  全体
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={panelViewMode === 'split2'}
+                  onClick={() => setPanelViewMode('split2')}
+                  className={`px-2 py-0.5 text-xs font-medium rounded-md transition-colors ${
+                    panelViewMode === 'split2'
+                      ? 'bg-[#3D5A58] text-white'
+                      : 'text-[#6B6560] hover:text-[#2C2A29]'
+                  }`}
+                >
+                  2文に分ける
+                </button>
+              </div>
+            )}
+            <span
+              className={`font-mono-num font-semibold shrink-0 ${
+                isWithOk ? 'text-[#2E7D5B]' : 'text-[#B86B27]'
+              }`}
+            >
+              {lenWith}字（70〜90字適正）
+            </span>
+          </div>
         </div>
-        <p className="text-xs sm:text-sm text-[#2C2A29] leading-relaxed">
-          {renderWithHighlightedConnectors(currentCard.r80WithConnectors)}
-        </p>
+        {panelViewMode === 'split2' && twoSentenceBranches.length >= 2 ? (
+          <div className="space-y-2">
+            {twoSentenceBranches.map((branch, idx) => (
+              <div
+                key={`${branch.connector}-${idx}`}
+                className="p-2.5 rounded-lg bg-[#FFFFFF] border border-[#3D5A58]/20 space-y-1"
+              >
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold text-[#3D5A58]">
+                    パターン{idx + 1}：{branch.connector} でつなぐ2文
+                  </span>
+                  <span
+                    className={`font-mono-num font-medium shrink-0 ${
+                      branch.plainLength <= 80 ? 'text-[#2E7D5B]' : 'text-[#B86B27]'
+                    }`}
+                  >
+                    本文{branch.plainLength}字
+                  </span>
+                </div>
+                <p className="text-xs sm:text-sm text-[#2C2A29] leading-relaxed">
+                  <span>{branch.firstSentence}</span>
+                  <br />
+                  <span className="font-bold text-[#3D5A58]">{branch.connector}</span>
+                  <span>{branch.secondSentence.slice(branch.connector.length)}</span>
+                </p>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs sm:text-sm text-[#2C2A29] leading-relaxed">
+            {renderWithHighlightedConnectors(currentCard.r80WithConnectors)}
+          </p>
+        )}
       </div>
 
       {/* Panel 2: 本文のみ */}
