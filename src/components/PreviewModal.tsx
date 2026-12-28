@@ -132,6 +132,39 @@ function renderWithHighlightedConnectors(text: string) {
   });
 }
 
+function renderAlignedGuide(text: string, prefix?: string) {
+  const parts = text.split(/(（[^）]+）)/g);
+  const firstSentence = (parts[0] ?? '').trim();
+  const rows: Array<{ left: string; right: string; isConnector: boolean }> = [];
+
+  if (firstSentence || prefix) {
+    rows.push({ left: prefix ?? '', right: firstSentence, isConnector: false });
+  }
+  for (let i = 1; i < parts.length; i += 2) {
+    const connector = (parts[i] ?? '').trim();
+    const rest = (parts[i + 1] ?? '').trim();
+    if (!connector && !rest) continue;
+    rows.push({ left: connector, right: rest, isConnector: true });
+  }
+
+  return (
+    <div className="grid grid-cols-[max-content_1fr] gap-x-0.5 gap-y-0.5 items-baseline">
+      {rows.map((row, idx) => (
+        <div key={idx} className="contents">
+          <span
+            className={`text-right whitespace-nowrap ${
+              row.isConnector ? 'font-bold text-[#3D5A58]' : 'text-[#6B6560]'
+            }`}
+          >
+            {row.left}
+          </span>
+          <span className="min-w-0">{row.right}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function renderPlainWithConnectorBreaks(text: string) {
   const segments = text
     .split(/（[^）]+）/g)
@@ -1198,8 +1231,7 @@ export function PreviewModal({
 
                 {/* Guide */}
                 <div className="px-3 py-2 rounded-xl bg-[#FAF8F5] border border-dashed border-[#DFDAD2] text-xs font-medium text-[#2C2A29] leading-relaxed">
-                  <p className="text-[#6B6560] mb-0.5">ガイド：</p>
-                  <p>{renderWithHighlightedConnectors(currentCard.guide)}</p>
+                  {renderAlignedGuide(currentCard.guide, 'ガイド：')}
                 </div>
 
                 {/* 3 Panels */}
@@ -1454,9 +1486,9 @@ export function PreviewModal({
                   上下スクロールで3パネル参照
                 </span>
               </div>
-              <p className="text-xs font-semibold text-[#2C2A29] mt-0.5 leading-snug">
-                {renderWithHighlightedConnectors(currentCard.guide)}
-              </p>
+              <div className="text-xs font-semibold text-[#2C2A29] mt-0.5 leading-snug">
+                {renderAlignedGuide(currentCard.guide)}
+              </div>
             </div>
 
             {/* ~1.5 Panel Height Scrollable Reference Region (3 Panels stacked vertically) */}
