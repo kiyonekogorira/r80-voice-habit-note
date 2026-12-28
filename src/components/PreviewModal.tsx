@@ -135,32 +135,35 @@ function renderWithHighlightedConnectors(text: string) {
 function renderAlignedGuide(text: string, prefix?: string) {
   const parts = text.split(/(（[^）]+）)/g);
   const firstSentence = (parts[0] ?? '').trim();
-  const rows: Array<{ left: string; right: string; isConnector: boolean }> = [];
+  const branchRows: Array<{ connector: string; rest: string }> = [];
 
-  if (firstSentence || prefix) {
-    rows.push({ left: prefix ?? '', right: firstSentence, isConnector: false });
-  }
   for (let i = 1; i < parts.length; i += 2) {
     const connector = (parts[i] ?? '').trim();
     const rest = (parts[i + 1] ?? '').trim();
     if (!connector && !rest) continue;
-    rows.push({ left: connector, right: rest, isConnector: true });
+    branchRows.push({ connector, rest });
   }
 
   return (
-    <div className="grid grid-cols-[max-content_1fr] gap-x-0.5 gap-y-0.5 items-baseline">
-      {rows.map((row, idx) => (
-        <div key={idx} className="contents">
-          <span
-            className={`text-right whitespace-nowrap ${
-              row.isConnector ? 'font-bold text-[#3D5A58]' : 'text-[#6B6560]'
-            }`}
-          >
-            {row.left}
-          </span>
-          <span className="min-w-0">{row.right}</span>
+    <div className="space-y-0.5">
+      {(firstSentence || prefix) && (
+        <p>
+          {prefix && <span className="text-[#6B6560]">{prefix}</span>}
+          <span>{firstSentence}</span>
+        </p>
+      )}
+      {branchRows.length > 0 && (
+        <div className="pl-[2.5em] grid grid-cols-[max-content_1fr] gap-x-0.5 gap-y-0.5 items-baseline">
+          {branchRows.map((row, idx) => (
+            <div key={idx} className="contents">
+              <span className="text-right whitespace-nowrap font-bold text-[#3D5A58]">
+                {row.connector}
+              </span>
+              <span className="min-w-0">{row.rest}</span>
+            </div>
+          ))}
         </div>
-      ))}
+      )}
     </div>
   );
 }
