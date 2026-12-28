@@ -1198,7 +1198,8 @@ export function PreviewModal({
 
                 {/* Guide */}
                 <div className="px-3 py-2 rounded-xl bg-[#FAF8F5] border border-dashed border-[#DFDAD2] text-xs font-medium text-[#2C2A29] leading-relaxed">
-                  ガイド：{currentCard.guide}
+                  <p className="text-[#6B6560] mb-0.5">ガイド：</p>
+                  <p>{renderWithHighlightedConnectors(currentCard.guide)}</p>
                 </div>
 
                 {/* 3 Panels */}
@@ -1454,7 +1455,7 @@ export function PreviewModal({
                 </span>
               </div>
               <p className="text-xs font-semibold text-[#2C2A29] mt-0.5 leading-snug">
-                {currentCard.guide}
+                {renderWithHighlightedConnectors(currentCard.guide)}
               </p>
             </div>
 
